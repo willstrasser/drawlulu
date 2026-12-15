@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { timingSafeEqual } from "crypto";
 
 /**
- * Verifies the `Authorization: Bearer $CRON_SECRET` header Vercel Cron sends.
+ * Verifies the `Authorization: Bearer $CRON_SECRET` header Vercel sends to
+ * path-target schedules (see `schedules` in vercel.json).
  * Returns an error response to send back, or null when authorized.
  */
 export function checkCronAuth(request: Request): NextResponse | null {
