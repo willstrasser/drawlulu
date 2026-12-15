@@ -8,6 +8,7 @@ import type { PromptEntry } from "@/lib/game-types";
 
 type DevPanelProps = {
   code: string;
+  hostUserId: string;
   prompts: PromptEntry[] | null;
   onExpireTimer: () => void;
   onSetPhase: (phase: GamePhase) => void;
@@ -17,6 +18,7 @@ const PHASES = Object.values(PHASE);
 
 export function DevPanel({
   code,
+  hostUserId,
   prompts,
   onExpireTimer,
   onSetPhase,
@@ -26,13 +28,12 @@ export function DevPanel({
   const self = useSelf();
   const others = useOthers();
   const gamePhase = useStorage((root) => root.gamePhase);
-  const hostId = useStorage((root) => root.hostId);
   const currentPromptIndex = useStorage((root) => root.currentPromptIndex);
   const timerEndsAt = useStorage((root) => root.timerEndsAt);
   const selectedCategory = useStorage((root) => root.selectedCategory);
   const currentGuesses = useStorage((root) => root.currentGuesses);
 
-  const isHost = self?.id === hostId;
+  const isHost = Boolean(hostUserId) && self?.id === hostUserId;
   const timerActive =
     timerEndsAt !== null && timerEndsAt > new Date().getTime();
 
@@ -63,7 +64,7 @@ export function DevPanel({
           <Row label="Room" value={code} />
           <Row label="Category" value={selectedCategory || "none"} />
           <Row label="Host?" value={isHost ? "YES" : "no"} />
-          <Row label="Host ID" value={hostId || "—"} />
+          <Row label="Host ID" value={hostUserId || "—"} />
           <Row label="My ID" value={self?.id || "—"} />
           <Row label="Players" value={String(others.length + 1)} />
           <Row label="Prompt Idx" value={String(currentPromptIndex ?? 0)} />
