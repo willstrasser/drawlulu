@@ -3,6 +3,15 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { PhaseShell } from "@/components/ui/PhaseShell";
+import { Morph } from "@/components/ui/Morph";
+
+const STATUS_LINES = [
+  "AI is creating images from everyone's prompts.",
+  "Mixing the paint...",
+  "Sketching the outlines...",
+  "Adding the details...",
+];
+const STATUS_INTERVAL_MS = 2600;
 
 type GeneratingPhaseProps = {
   isHost: boolean;
@@ -11,6 +20,15 @@ type GeneratingPhaseProps = {
 
 export function GeneratingPhase({ isHost, onSkip }: GeneratingPhaseProps) {
   const [showSkip, setShowSkip] = useState(false);
+  const [statusIndex, setStatusIndex] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(
+      () => setStatusIndex((i) => (i + 1) % STATUS_LINES.length),
+      STATUS_INTERVAL_MS,
+    );
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     if (!isHost) return;
@@ -29,8 +47,7 @@ export function GeneratingPhase({ isHost, onSkip }: GeneratingPhaseProps) {
         Generating Images...
       </h2>
       <p className="text-gray-600">
-        AI is creating images from everyone&apos;s prompts. This may take a few
-        seconds.
+        <Morph variant="status">{STATUS_LINES[statusIndex]}</Morph>
       </p>
       {showSkip && (
         <button

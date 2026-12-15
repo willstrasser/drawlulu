@@ -95,9 +95,13 @@ export function Lobby({
             </motion.button>
           ))}
         </div>
-        {!selectedCategory && !isHost && (
+        {!isHost && (
           <p className="text-gray-500 text-xs text-center mt-2">
-            Waiting for host to pick a category...
+            <Morph variant="status">
+              {selectedCategory
+                ? `Host picked ${selectedCategory}`
+                : "Waiting for host to pick a category..."}
+            </Morph>
           </p>
         )}
       </div>
@@ -161,7 +165,7 @@ function CopyInviteLink() {
       className="mt-2 inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-foreground transition-colors"
     >
       <LinkIcon />
-      <Morph>{copied ? "Copied!" : "Copy invite link"}</Morph>
+      <Morph variant="status">{copied ? "Copied!" : "Copy invite link"}</Morph>
     </button>
   );
 }

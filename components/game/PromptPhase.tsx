@@ -13,6 +13,7 @@ import { Morph } from "@/components/ui/Morph";
 import { PhaseShell, phaseShell } from "@/components/ui/PhaseShell";
 import { log } from "@/lib/logger";
 import { usePromptDraft } from "@/hooks/usePromptDraft";
+import { useOthers } from "@/liveblocks.config";
 
 type PromptPhaseProps = {
   targetWord: string;
@@ -50,6 +51,12 @@ export function PromptPhase({
   hasSubmitted,
   category,
 }: PromptPhaseProps) {
+  const others = useOthers();
+  const totalPlayers = others.length + 1;
+  const submittedCount =
+    others.filter((o) => o.presence.hasSubmittedPrompt).length +
+    (hasSubmitted ? 1 : 0);
+
   const { onDraftChange, markSaved } = usePromptDraft({
     roomCode,
     promptId,
@@ -116,7 +123,13 @@ export function PromptPhase({
               </p>
             </Card>
           )}
-          <p className="text-gray-600 mt-4">Waiting for other players...</p>
+          <p className="text-gray-600 mt-4">
+            Waiting for other players...{" "}
+            <span className="font-medium text-foreground tabular-nums">
+              <Morph variant="count">{submittedCount}</Morph> of {totalPlayers}{" "}
+              in
+            </span>
+          </p>
         </motion.div>
       </PhaseShell>
     );

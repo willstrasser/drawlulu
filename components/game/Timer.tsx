@@ -28,7 +28,7 @@ export function Timer() {
         isUrgent ? "text-danger animate-pulse" : "text-foreground"
       }`}
     >
-      <Morph>{`${secondsLeft}s`}</Morph>
+      <Morph variant="countdown">{secondsLeft}</Morph>s
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { AnnotatedPrompt } from "./AnnotatedPrompt";
 import { WOBBLE, BOUNCY } from "@/components/ui/motion-presets";
 import { Card } from "@/components/ui/Card";
 import { PhaseShell } from "@/components/ui/PhaseShell";
+import { MorphIn } from "@/components/ui/Morph";
 
 type RevealPhaseProps = {
   prompt: PromptEntry;
@@ -42,7 +43,11 @@ export function RevealPhase({ prompt, correctGuesses }: RevealPhaseProps) {
           animate={{ opacity: 1, scale: 1, rotate: 0 }}
           transition={{ ...WOBBLE, delay: 0.25 }}
         >
-          {prompt.targetWord}
+          <MorphIn
+            from={prompt.targetWord.replace(/\S/g, "?")}
+            to={prompt.targetWord}
+            delayMs={550}
+          />
         </motion.h2>
       </div>
 

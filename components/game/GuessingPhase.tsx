@@ -242,7 +242,12 @@ function GuessForm({
       {/* Live guess feed */}
       {currentGuesses && currentGuesses.length > 0 && (
         <div className="w-full">
-          <h3 className="text-sm font-medium text-gray-600 mb-2">Guesses</h3>
+          <h3 className="text-sm font-medium text-gray-600 mb-2">
+            Guesses ·{" "}
+            <span className="tabular-nums">
+              <Morph variant="count">{currentGuesses.length}</Morph>
+            </span>
+          </h3>
           <div className="space-y-1 max-h-40 overflow-y-auto">
             <AnimatePresence initial={false}>
               {[...currentGuesses].reverse().map((g) => (
