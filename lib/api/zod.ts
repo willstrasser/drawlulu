@@ -3,8 +3,7 @@ import { z } from "zod";
 import { errorResponse } from "./json";
 
 export type ParseResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; response: NextResponse };
+  { ok: true; data: T } | { ok: false; response: NextResponse };
 
 export async function parseBody<S extends z.ZodTypeAny>(
   request: Request,
