@@ -16,10 +16,6 @@ export function useStorageMutations() {
     storage.set("currentPromptIndex", index);
   }, []);
 
-  const setHostId = useMutation(({ storage }, id: string) => {
-    storage.set("hostId", id);
-  }, []);
-
   const setSelectedCategory = useMutation(({ storage }, category: string) => {
     storage.set("selectedCategory", category);
   }, []);
@@ -55,7 +51,6 @@ export function useStorageMutations() {
     setGamePhase,
     setTimerEndsAt,
     setCurrentPromptIndex,
-    setHostId,
     setSelectedCategory,
     setRoundNumber,
     setNewGameCode,

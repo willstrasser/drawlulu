@@ -31,7 +31,6 @@ export type Storage = {
   currentPromptIndex: number;
   timerEndsAt: number | null;
   currentGuesses: GuessEntry[];
-  hostId: string;
   selectedCategory: string;
   roundNumber: number;
   newGameCode: string;

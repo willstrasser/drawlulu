@@ -41,7 +41,7 @@ export default async function globalSetup(): Promise<void> {
   // ── Warm up dev-server route compilation ─────────────────────────────────
   // `next dev` compiles routes on demand, and the first request to each can
   // take many seconds on CI hardware. Chained cold compiles push the host's
-  // hostId-write effect past when the test starts clicking "Test Category".
+  // host-detection fetches past when the test starts clicking "Test Category".
   // Pre-compile every route the happy-path test touches.
   const base = "http://localhost:3000";
   const routes = [

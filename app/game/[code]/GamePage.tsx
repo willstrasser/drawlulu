@@ -39,7 +39,6 @@ function GameRoom({
   const router = useRouter();
 
   const gamePhase = useStorage((root) => root.gamePhase);
-  const hostId = useStorage((root) => root.hostId);
   const currentPromptIndex = useStorage((root) => root.currentPromptIndex);
   const timerEndsAt = useStorage((root) => root.timerEndsAt);
   const selectedCategory = useStorage((root) => root.selectedCategory);
@@ -50,17 +49,19 @@ function GameRoom({
   const [myPresence, setMyPresence] = useMyPresence();
   const hasSubmittedPrompt = myPresence?.hasSubmittedPrompt ?? false;
 
-  const isHost = self?.id === hostId;
   const storageLoaded = gamePhase !== null;
 
+  // The DB row is the authority on who hosts. This used to be mirrored into
+  // Liveblocks storage by the host, but that write could be lost when two
+  // players connected to a brand-new room at once, leaving nobody as host.
   const { categories, hostUserId } = useGameMeta(code);
+  const isHost = Boolean(hostUserId) && self?.id === hostUserId;
 
   const mutations = useStorageMutations();
   const {
     setGamePhase,
     setTimerEndsAt,
     setCurrentPromptIndex,
-    setHostId,
     setSelectedCategory,
     clearGuesses,
   } = mutations;
@@ -96,15 +97,6 @@ function GameRoom({
       });
     }
   }, [user, setMyPresence]);
-
-  // Authoritative host ID — only the verified DB host writes to storage,
-  // closing the first-writer race that previously elected whichever player
-  // connected first.
-  useEffect(() => {
-    if (storageLoaded && hostUserId && self?.id === hostUserId) {
-      setHostId(self.id);
-    }
-  }, [storageLoaded, self, hostUserId, setHostId]);
 
   // Non-host clients follow the host into a freshly created game.
   useEffect(() => {
@@ -192,6 +184,7 @@ function GameRoom({
       {showDevPanel && (
         <DevPanel
           code={code}
+          hostUserId={hostUserId}
           prompts={prompts}
           onExpireTimer={() => setTimerEndsAt(Date.now())}
           onSetPhase={(phase: GamePhase) => setGamePhase(phase)}
@@ -294,7 +287,6 @@ function GamePageInner({
           currentPromptIndex: 0,
           timerEndsAt: null,
           currentGuesses: [] satisfies GuessEntry[],
-          hostId: "",
           selectedCategory: "",
           roundNumber: 1,
           newGameCode: "",
