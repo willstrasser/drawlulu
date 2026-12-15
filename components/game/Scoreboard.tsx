@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { useTextMorph } from "torph/react";
+import { countup } from "torph/plugins/countup";
 import type { PlayerScore, PromptBreakdown } from "@/lib/game-types";
 import Image from "next/image";
 import { AnnotatedPrompt } from "./AnnotatedPrompt";
@@ -18,6 +21,35 @@ type ScoreboardProps = {
   onPlayAgain: () => void;
   onNewGame: () => void;
 };
+
+const COUNTUP = [countup({ time: 900 })];
+
+/**
+ * Renders "0pts" and counts up to the real score once its row has settled.
+ * Uses the hook rather than <Morph> because the morph needs a change after
+ * mount; React only sets the initial HTML and torph owns the text after.
+ */
+function ScoreCount({ score, delayMs }: { score: number; delayMs: number }) {
+  const { ref, update } = useTextMorph({
+    plugins: COUNTUP,
+    respectReducedMotion: true,
+  });
+  const [initialHtml] = useState(() => ({ __html: "0pts" }));
+
+  useEffect(() => {
+    const t = setTimeout(() => update(`${score}pts`), delayMs);
+    return () => clearTimeout(t);
+  }, [score, delayMs, update]);
+
+  return (
+    <span
+      ref={ref}
+      className="text-xl font-bold text-foreground tabular-nums"
+      aria-label={`${score} points`}
+      dangerouslySetInnerHTML={initialHtml}
+    />
+  );
+}
 
 function ScoreList({ scores }: { scores: PlayerScore[] }) {
   const sorted = [...scores].sort((a, b) => b.score - a.score);
@@ -63,9 +95,7 @@ function ScoreList({ scores }: { scores: PlayerScore[] }) {
                 {player.username}
               </span>
             </div>
-            <span className="text-xl font-bold text-foreground">
-              {player.score}pts
-            </span>
+            <ScoreCount score={player.score} delayMs={300 + i * 80} />
           </Card>
         </motion.div>
       ))}

@@ -10,6 +10,7 @@ import {
 } from "@/app/actions/state";
 import { StampButton } from "@/components/ui/StampButton";
 import { Input } from "@/components/ui/Input";
+import { Morph } from "@/components/ui/Morph";
 import type { SessionData } from "@/lib/session";
 
 type HomeActionsProps = {
@@ -30,7 +31,7 @@ function CreateButton() {
       disabled={pending}
       className="w-full"
     >
-      {pending ? "Creating..." : "Create Game"}
+      <Morph>{pending ? "Creating..." : "Create Game"}</Morph>
     </StampButton>
   );
 }
@@ -45,7 +46,7 @@ function JoinButton() {
       disabled={pending}
       className="px-6 py-3"
     >
-      {pending ? "..." : "Join"}
+      <Morph>{pending ? "..." : "Join"}</Morph>
     </StampButton>
   );
 }
@@ -60,7 +61,7 @@ function GuestSubmitButton() {
       disabled={pending}
       className="w-full"
     >
-      {pending ? "Joining..." : "Let's Play!"}
+      <Morph>{pending ? "Joining..." : "Let's Play!"}</Morph>
     </StampButton>
   );
 }

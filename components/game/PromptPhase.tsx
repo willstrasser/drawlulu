@@ -9,6 +9,7 @@ import { StampButton } from "@/components/ui/StampButton";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Textarea } from "@/components/ui/Textarea";
+import { Morph } from "@/components/ui/Morph";
 import { PhaseShell, phaseShell } from "@/components/ui/PhaseShell";
 import { log } from "@/lib/logger";
 import { usePromptDraft } from "@/hooks/usePromptDraft";
@@ -35,7 +36,7 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <StampButton type="submit" variant="primary" size="lg" disabled={pending}>
-      {pending ? "Submitting..." : "Submit Prompt"}
+      <Morph>{pending ? "Submitting..." : "Submit Prompt"}</Morph>
     </StampButton>
   );
 }

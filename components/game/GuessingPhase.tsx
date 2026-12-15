@@ -13,6 +13,7 @@ import { StampButton } from "@/components/ui/StampButton";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Chip } from "@/components/ui/Chip";
+import { Morph } from "@/components/ui/Morph";
 import { PhaseShell } from "@/components/ui/PhaseShell";
 import { log } from "@/lib/logger";
 
@@ -36,7 +37,7 @@ function GuessSubmitButton() {
   const { pending } = useFormStatus();
   return (
     <StampButton type="submit" variant="primary" size="md" disabled={pending}>
-      {pending ? "..." : "Guess!"}
+      <Morph>{pending ? "..." : "Guess!"}</Morph>
     </StampButton>
   );
 }
