@@ -7,6 +7,7 @@ import { signInAsGuest } from "@/app/actions/auth";
 import { initialGuestSignupState } from "@/app/actions/state";
 import { StampButton } from "@/components/ui/StampButton";
 import { Input } from "@/components/ui/Input";
+import { Morph } from "@/components/ui/Morph";
 
 const WOBBLE = { type: "spring", stiffness: 300, damping: 18 } as const;
 
@@ -24,7 +25,7 @@ function SubmitButton() {
       disabled={pending}
       className="w-full"
     >
-      {pending ? "Joining..." : "Let's Play!"}
+      <Morph>{pending ? "Joining..." : "Let's Play!"}</Morph>
     </StampButton>
   );
 }

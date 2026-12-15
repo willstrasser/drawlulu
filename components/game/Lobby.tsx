@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { log } from "@/lib/logger";
 import { StampButton } from "@/components/ui/StampButton";
 import { PhaseShell } from "@/components/ui/PhaseShell";
+import { Morph } from "@/components/ui/Morph";
 
 type LobbyProps = {
   roomCode: string;
@@ -108,13 +109,15 @@ export function Lobby({
           variant="primary"
           size="lg"
         >
-          {starting
-            ? "Starting..."
-            : playerCount < 2
-              ? "Need at least 2 players"
-              : !selectedCategory
-                ? "Select a category"
-                : "Start Game"}
+          <Morph>
+            {starting
+              ? "Starting..."
+              : playerCount < 2
+                ? "Need at least 2 players"
+                : !selectedCategory
+                  ? "Select a category"
+                  : "Start Game"}
+          </Morph>
         </StampButton>
       ) : (
         <p className="text-gray-600">Waiting for host to start the game...</p>
@@ -158,7 +161,7 @@ function CopyInviteLink() {
       className="mt-2 inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-foreground transition-colors"
     >
       <LinkIcon />
-      {copied ? "Copied!" : "Copy invite link"}
+      <Morph>{copied ? "Copied!" : "Copy invite link"}</Morph>
     </button>
   );
 }

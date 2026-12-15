@@ -2,6 +2,7 @@
 
 import { useStorage } from "@/liveblocks.config";
 import { useEffect, useState } from "react";
+import { Morph } from "@/components/ui/Morph";
 
 export function Timer() {
   const timerEndsAt = useStorage((root) => root.timerEndsAt);
@@ -27,7 +28,7 @@ export function Timer() {
         isUrgent ? "text-danger animate-pulse" : "text-foreground"
       }`}
     >
-      {secondsLeft}s
+      <Morph>{`${secondsLeft}s`}</Morph>
     </div>
   );
 }

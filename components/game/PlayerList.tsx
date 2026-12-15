@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useOthers, useSelf } from "@/liveblocks.config";
 import Image from "next/image";
+import { Morph } from "@/components/ui/Morph";
 
 const ITEM_SPRING = { type: "spring", stiffness: 500, damping: 34 } as const;
 
@@ -13,7 +14,7 @@ export function PlayerList() {
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-medium text-gray-600 uppercase tracking-wide">
-        Players ({others.length + 1})
+        <Morph>{`Players (${others.length + 1})`}</Morph>
       </h3>
       <ul className="space-y-1">
         <AnimatePresence>
