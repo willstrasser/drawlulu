@@ -3,6 +3,7 @@ import {
   normalizeObjective,
   pickCardsToSilence,
   planRefill,
+  splitRefill,
   type CardUsage,
 } from "./card-rotation";
 
@@ -88,6 +89,45 @@ describe("planRefill", () => {
   it("ignores the test category", () => {
     const { deficits } = planRefill(new Map([["Test Category", 2]]), true, 12);
     expect(deficits.size).toBe(0);
+  });
+});
+
+describe("splitRefill", () => {
+  const plan = (total: number, deficits: [string, number][]) => ({
+    total,
+    deficits: new Map(deficits),
+  });
+
+  it("keeps a small refill as one batch", () => {
+    const batches = splitRefill(plan(4, [["Music", 4]]), 6);
+    expect(batches).toHaveLength(1);
+    expect(batches[0]!.total).toBe(4);
+  });
+
+  it("splits evenly and gives each category to exactly one batch", () => {
+    const batches = splitRefill(
+      plan(12, [
+        ["Music", 7],
+        ["Holidays", 7],
+        ["Tech", 1],
+        ["Myths", 5],
+      ]),
+      6,
+    );
+    expect(batches.map((b) => b.total)).toEqual([6, 6]);
+    const assigned = batches.flatMap((b) => [...b.deficits.keys()]).sort();
+    expect(assigned).toEqual(["Holidays", "Music", "Myths", "Tech"]);
+    // Largest needs land in different batches.
+    expect(batches[0]!.deficits.has("Music")).toBe(true);
+    expect(batches[1]!.deficits.has("Holidays")).toBe(true);
+  });
+
+  it("spreads an uneven total, larger batches first", () => {
+    expect(splitRefill(plan(7, []), 6).map((b) => b.total)).toEqual([4, 3]);
+  });
+
+  it("returns no batches when there is nothing to generate", () => {
+    expect(splitRefill(plan(0, []), 6)).toEqual([]);
   });
 });
 

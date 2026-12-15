@@ -15,6 +15,9 @@ export const ROTATION = {
   /** Bounds on cards generated per run. Only active decks get the minimum. */
   minNewCards: 3,
   maxNewCards: 12,
+  /** Cards per Claude call. Larger runs split into parallel calls to stay
+   *  well inside the function's duration limit. */
+  maxCardsPerBatch: 6,
 } as const;
 
 /** Categories that exist for tests/tooling and must never be refilled. */
@@ -80,6 +83,34 @@ export function planRefill(
   const floor = recentlyActive ? ROTATION.minNewCards : 0;
   const total = Math.min(ROTATION.maxNewCards, Math.max(floor, sum));
   return { deficits, total };
+}
+
+export type RefillBatch = { deficits: Map<string, number>; total: number };
+
+/**
+ * Splits a refill into batches of at most `maxPerBatch` cards, to generate in
+ * parallel. Totals are as even as possible, and each short category goes to
+ * exactly one batch (largest needs first, onto the least-loaded batch) so the
+ * calls don't chase the same gaps and produce duplicates.
+ */
+export function splitRefill(
+  plan: RefillBatch,
+  maxPerBatch: number = ROTATION.maxCardsPerBatch,
+): RefillBatch[] {
+  if (plan.total <= 0) return [];
+  const n = Math.ceil(plan.total / maxPerBatch);
+  const batches = Array.from({ length: n }, (_, i) => ({
+    total: Math.floor(plan.total / n) + (i < plan.total % n ? 1 : 0),
+    deficits: new Map<string, number>(),
+    load: 0,
+  }));
+  const byNeed = [...plan.deficits].sort((a, b) => b[1] - a[1]);
+  for (const [category, need] of byNeed) {
+    const lightest = batches.reduce((min, b) => (b.load < min.load ? b : min));
+    lightest.deficits.set(category, need);
+    lightest.load += need;
+  }
+  return batches.map(({ total, deficits }) => ({ total, deficits }));
 }
 
 export function countByCategory(cards: { category: string }[]) {
