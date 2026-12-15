@@ -81,8 +81,7 @@ async function resolveProjectId(
     headers: neonHeaders(apiKey),
   });
   const personalData = (await personalRes.json()) as
-    | { projects: NeonProject[] }
-    | { message: string };
+    { projects: NeonProject[] } | { message: string };
 
   if (personalRes.ok && "projects" in personalData) {
     const id = await findInList(personalData.projects);
