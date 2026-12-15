@@ -100,6 +100,13 @@ test("full happy-path round: lobby → prompting → generating → guessing →
   });
   await testCategoryBtn.scrollIntoViewIfNeeded();
   await expect(testCategoryBtn).toBeVisible({ timeout: 10_000 });
+  // Category buttons are disabled until the host is recognised (storage
+  // hostId set). Fail fast here instead of letting click() retry until the
+  // 2-minute test timeout.
+  await expect(
+    testCategoryBtn,
+    "host was never recognised (storage hostId unset)",
+  ).toBeEnabled({ timeout: 15_000 });
   await testCategoryBtn.click();
 
   const startBtn = hostPage.getByRole("button", { name: "Start Game" });
