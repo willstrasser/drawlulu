@@ -10,12 +10,16 @@ import {
   normalizeObjective,
   pickCardsToSilence,
   planRefill,
+  splitRefill,
 } from "@/lib/card-rotation";
 import { generateCards } from "@/lib/generate-cards";
 import { log } from "@/lib/logger";
 
 // Web search + generation can take a couple of minutes.
 export const maxDuration = 300;
+// Claude calls must finish by then, leaving time to insert and respond
+// before the platform kills the function at maxDuration.
+const GENERATION_BUDGET_MS = 250_000;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -118,17 +122,33 @@ export async function GET(request: Request) {
     return NextResponse.json({ ...summary, inserted: [], skipped: "idle" });
   }
 
-  let generated;
-  try {
-    generated = await generateCards({
-      total: plan.total,
-      deficits: plan.deficits,
-      categories: [...playableByCategory.keys()],
-      existingObjectives,
-    });
-  } catch (error) {
+  // Batches run in parallel against one deadline. Keep whatever succeeds:
+  // a slow or failed batch shouldn't throw away the others' cards.
+  const batches = splitRefill(plan);
+  const deadline = now + GENERATION_BUDGET_MS;
+  const results = await Promise.allSettled(
+    batches.map((batch) =>
+      generateCards({
+        ...batch,
+        categories: [...playableByCategory.keys()],
+        existingObjectives,
+        deadline,
+      }),
+    ),
+  );
+  const generated = results.flatMap((r) =>
+    r.status === "fulfilled" ? r.value : [],
+  );
+  const failedBatches = results.filter((r) => r.status === "rejected");
+  for (const failure of failedBatches) {
+    log.error(
+      "cron/refresh-cards",
+      "Card generation batch failed",
+      failure.reason,
+    );
+  }
+  if (failedBatches.length === batches.length) {
     // Silencing already committed; it is still worth keeping on its own.
-    log.error("cron/refresh-cards", "Card generation failed", error);
     return NextResponse.json(
       { ...summary, error: "Card generation failed" },
       { status: 500 },
@@ -155,6 +175,8 @@ export async function GET(request: Request) {
   }
 
   log.info("cron/refresh-cards", "Deck refreshed", {
+    batches: batches.length,
+    failedBatches: failedBatches.length,
     silenced: toSilence.length,
     inserted: fresh.length,
     duplicatesSkipped: generated.length - fresh.length,
@@ -162,6 +184,8 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     ...summary,
+    batches: batches.length,
+    failedBatches: failedBatches.length,
     inserted: fresh.map((c) => `${c.category}: ${c.objective}`),
     duplicatesSkipped: generated.length - fresh.length,
   });

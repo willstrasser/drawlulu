@@ -6,6 +6,9 @@ const client = new Anthropic();
 
 const MIN_TABOOS = 5;
 const MAX_CONTINUATIONS = 3;
+// Searches per call. Each one adds a round trip; 8 pushed a 12-card run to
+// ~230s against the 300s function limit.
+const MAX_SEARCHES = 5;
 
 export type GenerateCardsInput = {
   total: number;
@@ -15,6 +18,12 @@ export type GenerateCardsInput = {
   categories: string[];
   /** Objectives already in the deck (any state) — must not be repeated. */
   existingObjectives: string[];
+  /**
+   * Epoch ms by which generation must finish. Each request's timeout is the
+   * time left, with no retries, so a slow run fails with an error instead of
+   * being killed at the function's duration limit.
+   */
+  deadline: number;
 };
 
 export async function generateCards({
@@ -22,6 +31,7 @@ export async function generateCards({
   deficits,
   categories,
   existingObjectives,
+  deadline,
 }: GenerateCardsInput): Promise<WordCard[]> {
   const shortList = [...deficits]
     .sort((a, b) => b[1] - a[1])
@@ -55,13 +65,27 @@ with no markdown, code fences or commentary.`;
 
   // Server-side web search can pause long turns; resend to let it continue.
   for (let i = 0; i <= MAX_CONTINUATIONS; i++) {
-    response = await client.messages.create({
-      model: "claude-sonnet-4-6",
-      max_tokens: 16000,
-      thinking: { type: "adaptive" },
-      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 8 }],
-      messages,
-    });
+    const timeout = deadline - Date.now();
+    if (timeout <= 0) throw new Error("Generation ran out of time");
+    response = await client.messages.create(
+      {
+        model: "claude-sonnet-4-6",
+        max_tokens: 16000,
+        thinking: { type: "adaptive" },
+        // Picking well-known, drawable trends doesn't need deep reasoning;
+        // medium is markedly faster than the default high.
+        output_config: { effort: "medium" },
+        tools: [
+          {
+            type: "web_search_20260209",
+            name: "web_search",
+            max_uses: MAX_SEARCHES,
+          },
+        ],
+        messages,
+      },
+      { timeout, maxRetries: 0 },
+    );
     if (response.stop_reason !== "pause_turn") break;
     messages.push({ role: "assistant", content: response.content });
   }
