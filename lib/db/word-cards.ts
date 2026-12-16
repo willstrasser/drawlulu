@@ -1,18 +1,17 @@
 import { db } from "@/lib/db";
-import { wordCards } from "@/lib/db/schema";
+import { prompts, wordCards } from "@/lib/db/schema";
 import {
   and,
   eq,
+  inArray,
   isNull,
   lte,
-  notInArray,
+  max,
   or,
   sql,
   type SQL,
 } from "drizzle-orm";
-import type { TabooEntry } from "@/lib/cards";
-
-type RandomCardRow = { objective: string; taboos: TabooEntry[] };
+import type { DealableCard } from "@/lib/deal-cards";
 
 /** Active and not temporarily silenced by the refresh-cards cron. */
 export function isPlayable(): SQL {
@@ -25,44 +24,42 @@ export function isPlayable(): SQL {
   )!;
 }
 
-async function selectRandomPlayable(
-  count: number,
-  category: string | undefined,
-  excludeObjectives: string[],
-): Promise<RandomCardRow[]> {
-  const conditions = [isPlayable()];
-  if (category) conditions.push(eq(wordCards.category, category));
-  if (excludeObjectives.length > 0) {
-    conditions.push(notInArray(wordCards.objective, excludeObjectives));
-  }
-
-  return db
-    .select({ objective: wordCards.objective, taboos: wordCards.taboos })
+/** Every playable card, for dealing a round (the deck is a few hundred). */
+export async function getPlayableCards(): Promise<DealableCard[]> {
+  const rows = await db
+    .select({
+      objective: wordCards.objective,
+      category: wordCards.category,
+      taboos: wordCards.taboos,
+    })
     .from(wordCards)
-    .where(and(...conditions))
-    .orderBy(sql`RANDOM()`)
-    .limit(count);
+    .where(isPlayable());
+  return rows.map((r) => ({ ...r, taboos: r.taboos.map((t) => t.word) }));
 }
 
-export async function getWordCardsFromDB(
-  count: number,
-  category?: string,
-  excludeObjectives: string[] = [],
-): Promise<{ objective: string; taboos: string[] }[]> {
-  let rows = await selectRandomPlayable(count, category, excludeObjectives);
-  // Fall back to all categories if a category was requested but didn't yield enough cards.
-  if (category && rows.length < count) {
-    rows = await selectRandomPlayable(count, undefined, excludeObjectives);
+/**
+ * Per player, every card they've been dealt (in any game) and when they last
+ * got it, keyed by lowercased objective.
+ */
+export async function getDealHistory(
+  userIds: string[],
+): Promise<Map<string, Map<string, number>>> {
+  const byPlayer = new Map<string, Map<string, number>>();
+  if (userIds.length === 0) return byPlayer;
+  const rows = await db
+    .select({
+      userId: prompts.userId,
+      objective: sql<string>`lower(${prompts.targetWord})`,
+      lastDealt: max(prompts.createdAt),
+    })
+    .from(prompts)
+    .where(inArray(prompts.userId, userIds))
+    .groupBy(prompts.userId, sql`lower(${prompts.targetWord})`);
+  for (const { userId, objective, lastDealt } of rows) {
+    if (!byPlayer.has(userId)) byPlayer.set(userId, new Map());
+    byPlayer.get(userId)!.set(objective, lastDealt?.getTime() ?? 0);
   }
-  // Repeats within a game beat failing to start the round.
-  if (rows.length < count && excludeObjectives.length > 0) {
-    rows = await selectRandomPlayable(count, undefined, []);
-  }
-
-  return rows.map((row) => ({
-    objective: row.objective,
-    taboos: row.taboos.map((t) => t.word),
-  }));
+  return byPlayer;
 }
 
 export async function getActiveCategories(): Promise<string[]> {

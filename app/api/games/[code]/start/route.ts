@@ -1,7 +1,9 @@
 import { db } from "@/lib/db";
 import { games, rounds, prompts, users } from "@/lib/db/schema";
 import { eq, max, inArray } from "drizzle-orm";
-import { getWordCardsFromDB } from "@/lib/db/word-cards";
+import { getDealHistory, getPlayableCards } from "@/lib/db/word-cards";
+import { dealCards } from "@/lib/deal-cards";
+import { EXCLUDED_CATEGORIES } from "@/lib/card-rotation";
 import { withGameContext } from "@/lib/api/with-game-context";
 import { errorResponse, jsonResponse } from "@/lib/api/json";
 import { parseBody } from "@/lib/api/zod";
@@ -42,12 +44,23 @@ export const POST = withGameContext(
       .innerJoin(rounds, eq(prompts.roundId, rounds.id))
       .where(eq(rounds.gameId, game.id));
 
-    const cards = await getWordCardsFromDB(
-      orderedPlayers.length,
+    // Never deal someone a card they've had before, in any game, until
+    // they've been through the whole deck.
+    const [deck, historyByPlayer] = await Promise.all([
+      getPlayableCards(),
+      getDealHistory(orderedPlayers.map((p) => p.id)),
+    ]);
+    const dealt = dealCards({
+      playerIds: orderedPlayers.map((p) => p.id),
+      cards: deck,
       category,
-      playedRows.map((r) => r.targetWord),
-    );
-    if (cards.length < orderedPlayers.length) {
+      historyByPlayer,
+      playedInGame: new Set(
+        playedRows.map((r) => r.targetWord.trim().toLowerCase()),
+      ),
+      excludedCategories: EXCLUDED_CATEGORIES,
+    });
+    if (!dealt) {
       return errorResponse("Not enough word cards available", 500);
     }
 
@@ -67,8 +80,8 @@ export const POST = withGameContext(
       const promptEntries = await tx
         .insert(prompts)
         .values(
-          orderedPlayers.map((player, i) => {
-            const card = cards[i]!;
+          orderedPlayers.map((player) => {
+            const card = dealt.get(player.id)!;
             return {
               roundId: insertedRound.id,
               userId: player.id,
