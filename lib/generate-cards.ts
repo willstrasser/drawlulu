@@ -24,6 +24,8 @@ export type GenerateCardsInput = {
    * being killed at the function's duration limit.
    */
   deadline: number;
+  /** The run's date, so picks are topical and in season. */
+  today: Date;
 };
 
 export async function generateCards({
@@ -32,15 +34,27 @@ export async function generateCards({
   categories,
   existingObjectives,
   deadline,
+  today,
 }: GenerateCardsInput): Promise<WordCard[]> {
   const shortList = [...deficits]
     .sort((a, b) => b[1] - a[1])
     .map(([c, n]) => `- ${c}: needs ${n}`)
     .join("\n");
+  const todayLabel = today.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
   const prompt = `You are refreshing the card deck for Drawlulu, a party game where one player writes a prompt for an AI image generator so the others can guess a target word, without using any of that card's taboo words.
 
-Use web search to find what people are talking about right now (this week's news, releases, sports, memes, culture), and mix that with evergreen ideas that are fun to draw. Produce exactly ${total} new cards.
+Today is ${todayLabel}. Use web search to find what people are talking about right now (this week's news, releases, sports, memes, culture), and mix that with evergreen ideas that are fun to draw. Produce exactly ${total} new cards.
+
+Fit the date:
+- "Current Events" cards must be things people have been talking about in the last few weeks that most players will have heard of, and will still recognise in a month or two. A person or thing that is merely famous is not current. Keep it party-friendly and drawable: big releases, sports moments, viral trends, cultural moments, notable launches. No disasters, accidents, crimes, wars or partisan politics.
+- Seasonal picks (holidays, events, weather, sports seasons) should fall within roughly the next two months, not other times of year.
 
 Categories in the deck: ${categories.join(", ")}.
 ${shortList ? `These categories are running low — prioritise them:\n${shortList}\n` : ""}
