@@ -133,6 +133,7 @@ export async function GET(request: Request) {
         categories: [...playableByCategory.keys()],
         existingObjectives,
         deadline,
+        today: new Date(now),
       }),
     ),
   );

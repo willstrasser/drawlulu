@@ -9,10 +9,31 @@
  * these helpers run, so all operations go to the isolated test branch.
  */
 import { neon } from "@neondatabase/serverless";
+import { existsSync, readFileSync } from "fs";
+import path from "path";
+
+/**
+ * Only the throwaway branch pretest created, or an explicit
+ * TEST_DATABASE_URL. These helpers delete every game and seed test cards; run
+ * against production once (Mar 2026), they left "Test Category" in the live
+ * lobby.
+ */
+function allowedTestUrls(): string[] {
+  const branchFile = path.resolve(__dirname, "../../.neon-branch-url");
+  return [
+    existsSync(branchFile) ? readFileSync(branchFile, "utf8").trim() : "",
+    process.env.TEST_DATABASE_URL ?? "",
+  ].filter(Boolean);
+}
 
 function getTestSql() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
+  if (!allowedTestUrls().includes(url)) {
+    throw new Error(
+      "Refusing to touch DATABASE_URL: it is not the pretest Neon branch or TEST_DATABASE_URL",
+    );
+  }
   return neon(url);
 }
 
