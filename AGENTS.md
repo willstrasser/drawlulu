@@ -32,7 +32,7 @@ Client components read Liveblocks storage for UI state, and fetch from API route
 
 ### Game Flow (Phases)
 
-Defined in `lib/phases.ts`: `lobby` → `prompting` (60s) → `generating` → `guessing` (30s per image) → `scoreboard`.
+Defined in `lib/phases.ts`: `lobby` → `prompting` (60s) → `generating` → `guessing` (30s per image) → `scoreboard`. Both time limits are defaults; the host can change them in the lobby.
 
 The host client manages phase transitions via timer expiry in `app/game/[code]/page.tsx`. When all players submit prompts early, the timer is skipped. During `generating`, the host calls `POST /api/games/[code]/generate` which runs fal.ai image generation for all prompts in parallel.
 

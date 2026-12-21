@@ -20,6 +20,14 @@ export function useStorageMutations() {
     storage.set("selectedCategory", category);
   }, []);
 
+  const setPromptSeconds = useMutation(({ storage }, seconds: number) => {
+    storage.set("promptSeconds", seconds);
+  }, []);
+
+  const setGuessSeconds = useMutation(({ storage }, seconds: number) => {
+    storage.set("guessSeconds", seconds);
+  }, []);
+
   const setRoundNumber = useMutation(({ storage }, n: number) => {
     storage.set("roundNumber", n);
   }, []);
@@ -52,6 +60,8 @@ export function useStorageMutations() {
     setTimerEndsAt,
     setCurrentPromptIndex,
     setSelectedCategory,
+    setPromptSeconds,
+    setGuessSeconds,
     setRoundNumber,
     setNewGameCode,
     setMusicStartedAt,

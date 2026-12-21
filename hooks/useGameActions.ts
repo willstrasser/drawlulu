@@ -10,6 +10,8 @@ type SetMyPresence = (patch: { hasSubmittedPrompt: boolean }) => void;
 type UseGameActionsArgs = {
   code: string;
   selectedCategory: string | null | undefined;
+  promptSeconds: number;
+  guessSeconds: number;
   setMyPresence: SetMyPresence;
   storageMutations: StorageMutations;
 };
@@ -17,6 +19,8 @@ type UseGameActionsArgs = {
 export function useGameActions({
   code,
   selectedCategory,
+  promptSeconds,
+  guessSeconds,
   setMyPresence,
   storageMutations,
 }: UseGameActionsArgs) {
@@ -43,7 +47,7 @@ export function useGameActions({
     setRoundNumber(data.roundNumber);
     setMyPresence({ hasSubmittedPrompt: false });
     setGamePhase(PHASE.PROMPTING);
-    setTimerEndsAt(Date.now() + 60000);
+    setTimerEndsAt(Date.now() + promptSeconds * 1000);
   };
 
   const handleNewGame = async () => {
@@ -65,7 +69,7 @@ export function useGameActions({
     setCurrentPromptIndex(0);
     clearGuesses();
     setGamePhase(PHASE.GUESSING);
-    setTimerEndsAt(Date.now() + 30000);
+    setTimerEndsAt(Date.now() + guessSeconds * 1000);
   };
 
   return {
