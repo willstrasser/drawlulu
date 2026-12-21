@@ -24,6 +24,7 @@ import { useStorageMutations } from "@/hooks/useStorageMutations";
 import { useGameMeta } from "@/hooks/useGameMeta";
 import { useGameActions } from "@/hooks/useGameActions";
 import { PHASE_SPRING } from "@/components/ui/motion-presets";
+import { DEFAULT_GUESS_SECONDS, DEFAULT_PROMPT_SECONDS } from "@/lib/phases";
 import { PhaseRouter } from "./PhaseRouter";
 
 function GameRoom({
@@ -45,6 +46,11 @@ function GameRoom({
   const roundNumber = useStorage((root) => root.roundNumber);
   const newGameCode = useStorage((root) => root.newGameCode);
   const currentGuesses = useStorage((root) => root.currentGuesses);
+  // Rooms created before these settings existed don't have them in storage.
+  const promptSeconds =
+    useStorage((root) => root.promptSeconds) ?? DEFAULT_PROMPT_SECONDS;
+  const guessSeconds =
+    useStorage((root) => root.guessSeconds) ?? DEFAULT_GUESS_SECONDS;
 
   const [myPresence, setMyPresence] = useMyPresence();
   const hasSubmittedPrompt = myPresence?.hasSubmittedPrompt ?? false;
@@ -63,6 +69,8 @@ function GameRoom({
     setTimerEndsAt,
     setCurrentPromptIndex,
     setSelectedCategory,
+    setPromptSeconds,
+    setGuessSeconds,
     clearGuesses,
   } = mutations;
 
@@ -75,6 +83,8 @@ function GameRoom({
   } = useGameActions({
     code,
     selectedCategory,
+    promptSeconds,
+    guessSeconds,
     setMyPresence,
     storageMutations: mutations,
   });
@@ -121,6 +131,7 @@ function GameRoom({
     currentPromptIndex,
     prompts,
     timerEndsAt,
+    guessSeconds,
     setGamePhase,
     setTimerEndsAt,
     setCurrentPromptIndex,
@@ -233,8 +244,12 @@ function GameRoom({
               fetchError={fetchError}
               hasSubmittedPrompt={hasSubmittedPrompt}
               categories={categories}
+              promptSeconds={promptSeconds}
+              guessSeconds={guessSeconds}
               onStart={handleStart}
               onSelectCategory={setSelectedCategory}
+              onSelectPromptSeconds={setPromptSeconds}
+              onSelectGuessSeconds={setGuessSeconds}
               onPromptSubmitted={handlePromptSubmitted}
               onGuessSubmitted={handleGuessSubmitted}
               onSkipGeneration={handleSkipGeneration}
@@ -288,6 +303,8 @@ function GamePageInner({
           timerEndsAt: null,
           currentGuesses: [] satisfies GuessEntry[],
           selectedCategory: "",
+          promptSeconds: DEFAULT_PROMPT_SECONDS,
+          guessSeconds: DEFAULT_GUESS_SECONDS,
           roundNumber: 1,
           newGameCode: "",
           musicStartedAt: null,

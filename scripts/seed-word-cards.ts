@@ -3,6 +3,7 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "../lib/db/schema";
 import type { WordCard } from "../lib/cards";
+import { normalizeObjective } from "../lib/card-rotation";
 
 const sql = neon(process.env.DATABASE_URL!);
 const db = drizzle(sql, { schema });
@@ -1601,6 +1602,428 @@ const cards: WordCard[] = [
     ],
   },
 
+  // ── Animals (topped up for big groups; see LARGE_CATEGORIES) ──────────────
+  {
+    objective: "Kangaroo",
+    category: "Animals",
+    taboos: [
+      { word: "Australia", relevancyScore: 10 },
+      { word: "pouch", relevancyScore: 9 },
+      { word: "joey", relevancyScore: 8 },
+      { word: "hopping", relevancyScore: 7 },
+      { word: "marsupial", relevancyScore: 6 },
+      { word: "boxing", relevancyScore: 5 },
+      { word: "outback", relevancyScore: 4 },
+      { word: "jump", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Zebra",
+    category: "Animals",
+    taboos: [
+      { word: "stripes", relevancyScore: 10 },
+      { word: "black and white", relevancyScore: 9 },
+      { word: "horse", relevancyScore: 8 },
+      { word: "Africa", relevancyScore: 7 },
+      { word: "savanna", relevancyScore: 6 },
+      { word: "crossing", relevancyScore: 5 },
+      { word: "herd", relevancyScore: 4 },
+      { word: "safari", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Shark",
+    category: "Animals",
+    taboos: [
+      { word: "Jaws", relevancyScore: 10 },
+      { word: "teeth", relevancyScore: 9 },
+      { word: "fins", relevancyScore: 8 },
+      { word: "ocean", relevancyScore: 7 },
+      { word: "great white", relevancyScore: 6 },
+      { word: "predator", relevancyScore: 5 },
+      { word: "bite", relevancyScore: 4 },
+      { word: "swim", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Owl",
+    category: "Animals",
+    taboos: [
+      { word: "hoot", relevancyScore: 10 },
+      { word: "night", relevancyScore: 9 },
+      { word: "wise", relevancyScore: 8 },
+      { word: "bird", relevancyScore: 7 },
+      { word: "Hedwig", relevancyScore: 6 },
+      { word: "feathers", relevancyScore: 5 },
+      { word: "nocturnal", relevancyScore: 4 },
+      { word: "barn", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Dolphin",
+    category: "Animals",
+    taboos: [
+      { word: "ocean", relevancyScore: 10 },
+      { word: "Flipper", relevancyScore: 9 },
+      { word: "mammal", relevancyScore: 8 },
+      { word: "smart", relevancyScore: 7 },
+      { word: "porpoise", relevancyScore: 6 },
+      { word: "aquarium", relevancyScore: 5 },
+      { word: "waves", relevancyScore: 4 },
+      { word: "jump", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Polar Bear",
+    category: "Animals",
+    taboos: [
+      { word: "Arctic", relevancyScore: 10 },
+      { word: "bear", relevancyScore: 9 },
+      { word: "white", relevancyScore: 8 },
+      { word: "iceberg", relevancyScore: 7 },
+      { word: "snow", relevancyScore: 6 },
+      { word: "North Pole", relevancyScore: 5 },
+      { word: "cold", relevancyScore: 4 },
+      { word: "Coca-Cola", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Camel",
+    category: "Animals",
+    taboos: [
+      { word: "hump", relevancyScore: 10 },
+      { word: "desert", relevancyScore: 9 },
+      { word: "Sahara", relevancyScore: 8 },
+      { word: "dunes", relevancyScore: 7 },
+      { word: "spit", relevancyScore: 6 },
+      { word: "Egypt", relevancyScore: 5 },
+      { word: "dromedary", relevancyScore: 4 },
+      { word: "caravan", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Hedgehog",
+    category: "Animals",
+    taboos: [
+      { word: "spikes", relevancyScore: 10 },
+      { word: "quills", relevancyScore: 9 },
+      { word: "Sonic", relevancyScore: 8 },
+      { word: "prickly", relevancyScore: 7 },
+      { word: "curl", relevancyScore: 6 },
+      { word: "garden", relevancyScore: 5 },
+      { word: "hibernate", relevancyScore: 4 },
+      { word: "nocturnal", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Chameleon",
+    category: "Animals",
+    taboos: [
+      { word: "color", relevancyScore: 10 },
+      { word: "camouflage", relevancyScore: 9 },
+      { word: "lizard", relevancyScore: 8 },
+      { word: "tongue", relevancyScore: 7 },
+      { word: "reptile", relevancyScore: 6 },
+      { word: "blend", relevancyScore: 5 },
+      { word: "rainbow", relevancyScore: 4 },
+      { word: "branch", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Jellyfish",
+    category: "Animals",
+    taboos: [
+      { word: "sting", relevancyScore: 10 },
+      { word: "tentacles", relevancyScore: 9 },
+      { word: "ocean", relevancyScore: 8 },
+      { word: "transparent", relevancyScore: 7 },
+      { word: "glowing", relevancyScore: 6 },
+      { word: "floating", relevancyScore: 5 },
+      { word: "beach", relevancyScore: 4 },
+      { word: "blob", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Gorilla",
+    category: "Animals",
+    taboos: [
+      { word: "King Kong", relevancyScore: 10 },
+      { word: "monkey", relevancyScore: 9 },
+      { word: "primate", relevancyScore: 8 },
+      { word: "chest", relevancyScore: 7 },
+      { word: "silverback", relevancyScore: 6 },
+      { word: "jungle", relevancyScore: 5 },
+      { word: "banana", relevancyScore: 4 },
+      { word: "Harambe", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Tiger",
+    category: "Animals",
+    taboos: [
+      { word: "stripes", relevancyScore: 10 },
+      { word: "orange", relevancyScore: 9 },
+      { word: "big cat", relevancyScore: 8 },
+      { word: "jungle", relevancyScore: 7 },
+      { word: "roar", relevancyScore: 6 },
+      { word: "Bengal", relevancyScore: 5 },
+      { word: "Frosted Flakes", relevancyScore: 4 },
+      { word: "Shere Khan", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Crocodile",
+    category: "Animals",
+    taboos: [
+      { word: "alligator", relevancyScore: 10 },
+      { word: "teeth", relevancyScore: 9 },
+      { word: "swamp", relevancyScore: 8 },
+      { word: "reptile", relevancyScore: 7 },
+      { word: "jaws", relevancyScore: 6 },
+      { word: "river", relevancyScore: 5 },
+      { word: "scales", relevancyScore: 4 },
+      { word: "Steve Irwin", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Bat",
+    category: "Animals",
+    taboos: [
+      { word: "vampire", relevancyScore: 10 },
+      { word: "cave", relevancyScore: 9 },
+      { word: "Batman", relevancyScore: 8 },
+      { word: "wings", relevancyScore: 7 },
+      { word: "upside down", relevancyScore: 6 },
+      { word: "night", relevancyScore: 5 },
+      { word: "Halloween", relevancyScore: 4 },
+      { word: "echolocation", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Turtle",
+    category: "Animals",
+    taboos: [
+      { word: "shell", relevancyScore: 10 },
+      { word: "slow", relevancyScore: 9 },
+      { word: "tortoise", relevancyScore: 8 },
+      { word: "ninja", relevancyScore: 7 },
+      { word: "reptile", relevancyScore: 6 },
+      { word: "beach", relevancyScore: 5 },
+      { word: "swim", relevancyScore: 4 },
+      { word: "green", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Butterfly",
+    category: "Animals",
+    taboos: [
+      { word: "wings", relevancyScore: 10 },
+      { word: "caterpillar", relevancyScore: 9 },
+      { word: "monarch", relevancyScore: 8 },
+      { word: "colorful", relevancyScore: 7 },
+      { word: "cocoon", relevancyScore: 6 },
+      { word: "flower", relevancyScore: 5 },
+      { word: "flutter", relevancyScore: 4 },
+      { word: "insect", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Hippo",
+    category: "Animals",
+    taboos: [
+      { word: "river", relevancyScore: 10 },
+      { word: "Africa", relevancyScore: 9 },
+      { word: "mouth", relevancyScore: 8 },
+      { word: "mud", relevancyScore: 7 },
+      { word: "huge", relevancyScore: 6 },
+      { word: "Hungry Hungry", relevancyScore: 5 },
+      { word: "gray", relevancyScore: 4 },
+      { word: "Madagascar", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Raccoon",
+    category: "Animals",
+    taboos: [
+      { word: "mask", relevancyScore: 10 },
+      { word: "trash", relevancyScore: 9 },
+      { word: "bandit", relevancyScore: 8 },
+      { word: "garbage", relevancyScore: 7 },
+      { word: "striped tail", relevancyScore: 6 },
+      { word: "night", relevancyScore: 5 },
+      { word: "Rocket", relevancyScore: 4 },
+      { word: "paws", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Parrot",
+    category: "Animals",
+    taboos: [
+      { word: "talk", relevancyScore: 10 },
+      { word: "pirate", relevancyScore: 9 },
+      { word: "bird", relevancyScore: 8 },
+      { word: "feathers", relevancyScore: 7 },
+      { word: "colorful", relevancyScore: 6 },
+      { word: "tropical", relevancyScore: 5 },
+      { word: "Polly", relevancyScore: 4 },
+      { word: "cracker", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Snail",
+    category: "Animals",
+    taboos: [
+      { word: "shell", relevancyScore: 10 },
+      { word: "slow", relevancyScore: 9 },
+      { word: "slime", relevancyScore: 8 },
+      { word: "slug", relevancyScore: 7 },
+      { word: "garden", relevancyScore: 6 },
+      { word: "spiral", relevancyScore: 5 },
+      { word: "escargot", relevancyScore: 4 },
+      { word: "antennae", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Bee",
+    category: "Animals",
+    taboos: [
+      { word: "honey", relevancyScore: 10 },
+      { word: "hive", relevancyScore: 9 },
+      { word: "buzz", relevancyScore: 8 },
+      { word: "sting", relevancyScore: 7 },
+      { word: "pollen", relevancyScore: 6 },
+      { word: "yellow", relevancyScore: 5 },
+      { word: "flower", relevancyScore: 4 },
+      { word: "queen", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Fox",
+    category: "Animals",
+    taboos: [
+      { word: "orange", relevancyScore: 10 },
+      { word: "sly", relevancyScore: 9 },
+      { word: "cunning", relevancyScore: 8 },
+      { word: "bushy tail", relevancyScore: 7 },
+      { word: "forest", relevancyScore: 6 },
+      { word: "Robin Hood", relevancyScore: 5 },
+      { word: "Firefox", relevancyScore: 4 },
+      { word: "Zootopia", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Squirrel",
+    category: "Animals",
+    taboos: [
+      { word: "acorn", relevancyScore: 10 },
+      { word: "nuts", relevancyScore: 9 },
+      { word: "bushy tail", relevancyScore: 8 },
+      { word: "rodent", relevancyScore: 7 },
+      { word: "Scrat", relevancyScore: 6 },
+      { word: "chipmunk", relevancyScore: 5 },
+      { word: "park", relevancyScore: 4 },
+      { word: "climb", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Seahorse",
+    category: "Animals",
+    taboos: [
+      { word: "horse", relevancyScore: 10 },
+      { word: "ocean", relevancyScore: 9 },
+      { word: "coral reef", relevancyScore: 8 },
+      { word: "fish", relevancyScore: 7 },
+      { word: "curly tail", relevancyScore: 6 },
+      { word: "underwater", relevancyScore: 5 },
+      { word: "pregnant", relevancyScore: 4 },
+      { word: "tiny", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Rhino",
+    category: "Animals",
+    taboos: [
+      { word: "horn", relevancyScore: 10 },
+      { word: "Africa", relevancyScore: 9 },
+      { word: "gray", relevancyScore: 8 },
+      { word: "endangered", relevancyScore: 7 },
+      { word: "armor", relevancyScore: 6 },
+      { word: "charge", relevancyScore: 5 },
+      { word: "safari", relevancyScore: 4 },
+      { word: "thick skin", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Whale",
+    category: "Animals",
+    taboos: [
+      { word: "ocean", relevancyScore: 10 },
+      { word: "huge", relevancyScore: 9 },
+      { word: "blue", relevancyScore: 8 },
+      { word: "Moby Dick", relevancyScore: 7 },
+      { word: "spout", relevancyScore: 6 },
+      { word: "mammal", relevancyScore: 5 },
+      { word: "humpback", relevancyScore: 4 },
+      { word: "Jonah", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Frog",
+    category: "Animals",
+    taboos: [
+      { word: "green", relevancyScore: 10 },
+      { word: "lily pad", relevancyScore: 9 },
+      { word: "jump", relevancyScore: 8 },
+      { word: "Kermit", relevancyScore: 7 },
+      { word: "pond", relevancyScore: 6 },
+      { word: "tadpole", relevancyScore: 5 },
+      { word: "croak", relevancyScore: 4 },
+      { word: "prince", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Skunk",
+    category: "Animals",
+    taboos: [
+      { word: "smell", relevancyScore: 10 },
+      { word: "stink", relevancyScore: 9 },
+      { word: "spray", relevancyScore: 8 },
+      { word: "black and white", relevancyScore: 7 },
+      { word: "stripe", relevancyScore: 6 },
+      { word: "Pepé Le Pew", relevancyScore: 5 },
+      { word: "odor", relevancyScore: 4 },
+      { word: "Bambi", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Llama",
+    category: "Animals",
+    taboos: [
+      { word: "Peru", relevancyScore: 10 },
+      { word: "wool", relevancyScore: 9 },
+      { word: "spit", relevancyScore: 8 },
+      { word: "alpaca", relevancyScore: 7 },
+      { word: "Andes", relevancyScore: 6 },
+      { word: "fluffy", relevancyScore: 5 },
+      { word: "drama", relevancyScore: 4 },
+      { word: "camel", relevancyScore: 3 },
+    ],
+  },
+  {
+    objective: "Ladybug",
+    category: "Animals",
+    taboos: [
+      { word: "spots", relevancyScore: 10 },
+      { word: "beetle", relevancyScore: 9 },
+      { word: "insect", relevancyScore: 8 },
+      { word: "black dots", relevancyScore: 7 },
+      { word: "Miraculous", relevancyScore: 6 },
+      { word: "wings", relevancyScore: 5 },
+      { word: "lucky", relevancyScore: 4 },
+      { word: "leaf", relevancyScore: 3 },
+    ],
+  },
+
   // ── Fashion & Brands (continued) ─────────────────────────────────────────────
   {
     objective: "Nike",
@@ -1736,18 +2159,17 @@ const cards: WordCard[] = [
 
 async function main() {
   const existing = await db
-    .select({
-      objective: schema.wordCards.objective,
-      category: schema.wordCards.category,
-    })
+    .select({ objective: schema.wordCards.objective })
     .from(schema.wordCards);
 
+  // Match on the objective alone, as the refresh-cards cron does: the cron
+  // may already have added the same card, possibly under another category.
   const existingSet = new Set(
-    existing.map((r) => `${r.objective}|${r.category}`),
+    existing.map((r) => normalizeObjective(r.objective)),
   );
 
   const toInsert = cards.filter(
-    (c) => !existingSet.has(`${c.objective}|${c.category}`),
+    (c) => !existingSet.has(normalizeObjective(c.objective)),
   );
 
   if (toInsert.length === 0) {

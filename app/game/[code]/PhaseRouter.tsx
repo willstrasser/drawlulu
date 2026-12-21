@@ -9,6 +9,7 @@ import { RevealPhase } from "@/components/game/RevealPhase";
 import { PhaseError } from "@/components/game/PhaseError";
 import { PHASE } from "@/liveblocks.config";
 import type { GamePhase, GuessEntry } from "@/liveblocks.config";
+import type { CategorySummary } from "@/lib/api/types";
 import type {
   MyAssignment,
   PlayerScore,
@@ -34,11 +35,15 @@ type PhaseRouterProps = {
   fetchError: string | null;
   // Presence
   hasSubmittedPrompt: boolean;
-  // Categories
-  categories: string[];
+  // Lobby settings
+  categories: CategorySummary[];
+  promptSeconds: number;
+  guessSeconds: number;
   // Handlers
   onStart: (playerUserIds: string[]) => Promise<void>;
   onSelectCategory: (category: string) => void;
+  onSelectPromptSeconds: (seconds: number) => void;
+  onSelectGuessSeconds: (seconds: number) => void;
   onPromptSubmitted: () => void;
   onGuessSubmitted: (guess: GuessEntry) => void;
   onSkipGeneration: () => void;
@@ -62,8 +67,12 @@ export function PhaseRouter({
   fetchError,
   hasSubmittedPrompt,
   categories,
+  promptSeconds,
+  guessSeconds,
   onStart,
   onSelectCategory,
+  onSelectPromptSeconds,
+  onSelectGuessSeconds,
   onPromptSubmitted,
   onGuessSubmitted,
   onSkipGeneration,
@@ -79,6 +88,10 @@ export function PhaseRouter({
         categories={categories}
         selectedCategory={selectedCategory ?? ""}
         onSelectCategory={onSelectCategory}
+        promptSeconds={promptSeconds}
+        guessSeconds={guessSeconds}
+        onSelectPromptSeconds={onSelectPromptSeconds}
+        onSelectGuessSeconds={onSelectGuessSeconds}
       />
     );
   }

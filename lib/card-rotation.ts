@@ -23,6 +23,15 @@ export const ROTATION = {
 /** Categories that exist for tests/tooling and must never be refilled. */
 export const EXCLUDED_CATEGORIES = new Set(["Test Category"]);
 
+/**
+ * Categories sized for big groups, and the playable count each keeps: they
+ * are never silenced below it and are refilled up to it, so a single round
+ * can deal every player a card from the category.
+ */
+export const LARGE_CATEGORIES: ReadonlyMap<string, number> = new Map([
+  ["Animals", 30],
+]);
+
 export type CardUsage = {
   id: string;
   category: string;
@@ -52,7 +61,8 @@ export function pickCardsToSilence(
   const silenced: string[] = [];
   for (const card of candidates) {
     const left = remaining.get(card.category) ?? 0;
-    if (left <= minPlayable) continue;
+    const floor = LARGE_CATEGORIES.get(card.category) ?? minPlayable;
+    if (left <= floor) continue;
     remaining.set(card.category, left - 1);
     silenced.push(card.id);
   }
@@ -74,7 +84,7 @@ export function planRefill(
   let sum = 0;
   for (const [category, count] of playableByCategory) {
     if (EXCLUDED_CATEGORIES.has(category)) continue;
-    const need = target - count;
+    const need = (LARGE_CATEGORIES.get(category) ?? target) - count;
     if (need > 0) {
       deficits.set(category, need);
       sum += need;

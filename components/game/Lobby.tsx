@@ -8,15 +8,30 @@ import { log } from "@/lib/logger";
 import { StampButton } from "@/components/ui/StampButton";
 import { PhaseShell } from "@/components/ui/PhaseShell";
 import { Morph } from "@/components/ui/Morph";
+import type { CategorySummary } from "@/lib/api/types";
+import { GUESS_SECONDS_OPTIONS, PROMPT_SECONDS_OPTIONS } from "@/lib/phases";
 
 type LobbyProps = {
   roomCode: string;
   isHost: boolean;
   onStart: (playerUserIds: string[]) => Promise<void>;
-  categories: string[];
+  categories: CategorySummary[];
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
+  promptSeconds: number;
+  guessSeconds: number;
+  onSelectPromptSeconds: (seconds: number) => void;
+  onSelectGuessSeconds: (seconds: number) => void;
 };
+
+/** Styles for a selectable lobby option (category or time limit). */
+function optionClass(selected: boolean, isHost: boolean) {
+  return selected
+    ? "bg-primary text-white border-border"
+    : isHost
+      ? "bg-accent/10 border-accent text-accent hover:bg-accent/20"
+      : "bg-surface/60 border-border/10 text-gray-500 cursor-default";
+}
 
 export function Lobby({
   roomCode,
@@ -25,6 +40,10 @@ export function Lobby({
   categories,
   selectedCategory,
   onSelectCategory,
+  promptSeconds,
+  guessSeconds,
+  onSelectPromptSeconds,
+  onSelectGuessSeconds,
 }: LobbyProps) {
   const others = useOthers();
   const self = useSelf();
@@ -71,16 +90,13 @@ export function Lobby({
         <div className="flex flex-wrap justify-center gap-2">
           {categories.map((cat, i) => (
             <motion.button
-              key={cat}
-              onClick={() => isHost && onSelectCategory(cat)}
+              key={cat.name}
+              onClick={() => isHost && onSelectCategory(cat.name)}
               disabled={!isHost}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border-2 ${
-                selectedCategory === cat
-                  ? "bg-primary text-white border-border"
-                  : isHost
-                    ? "bg-accent/10 border-accent text-accent hover:bg-accent/20"
-                    : "bg-surface/60 border-border/10 text-gray-500 cursor-default"
-              }`}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors border-2 ${optionClass(
+                selectedCategory === cat.name,
+                isHost,
+              )}`}
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{
@@ -91,7 +107,13 @@ export function Lobby({
               }}
               {...(isHost && { whileTap: { scale: 0.92 } })}
             >
-              {cat}
+              {cat.name}
+              <span
+                className="ml-1.5 tabular-nums opacity-60"
+                title={`${cat.cardCount} cards`}
+              >
+                {cat.cardCount}
+              </span>
             </motion.button>
           ))}
         </div>
@@ -104,6 +126,28 @@ export function Lobby({
             </Morph>
           </p>
         )}
+      </div>
+
+      <div className="w-full max-w-sm">
+        <h3 className="text-sm font-medium text-gray-600 mb-3 uppercase tracking-wide text-center">
+          Time Limits
+        </h3>
+        <div className="flex flex-col gap-2">
+          <TimeLimitPicker
+            label="Prompting"
+            options={PROMPT_SECONDS_OPTIONS}
+            value={promptSeconds}
+            isHost={isHost}
+            onSelect={onSelectPromptSeconds}
+          />
+          <TimeLimitPicker
+            label="Guessing"
+            options={GUESS_SECONDS_OPTIONS}
+            value={guessSeconds}
+            isHost={isHost}
+            onSelect={onSelectGuessSeconds}
+          />
+        </div>
       </div>
 
       {isHost ? (
@@ -127,6 +171,43 @@ export function Lobby({
         <p className="text-gray-600">Waiting for host to start the game...</p>
       )}
     </PhaseShell>
+  );
+}
+
+function TimeLimitPicker({
+  label,
+  options,
+  value,
+  isHost,
+  onSelect,
+}: {
+  label: string;
+  options: readonly number[];
+  value: number;
+  isHost: boolean;
+  onSelect: (seconds: number) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-sm text-gray-600">{label}</span>
+      <div className="flex gap-1.5" role="group" aria-label={label}>
+        {options.map((seconds) => (
+          <button
+            key={seconds}
+            type="button"
+            onClick={() => isHost && onSelect(seconds)}
+            disabled={!isHost}
+            aria-pressed={value === seconds}
+            className={`px-2.5 py-1 rounded-lg text-sm font-medium tabular-nums transition-colors border-2 ${optionClass(
+              value === seconds,
+              isHost,
+            )}`}
+          >
+            {seconds}s
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

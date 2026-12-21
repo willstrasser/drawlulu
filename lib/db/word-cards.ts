@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { prompts, wordCards } from "@/lib/db/schema";
 import {
   and,
+  count,
   eq,
   inArray,
   isNull,
@@ -12,6 +13,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { DealableCard } from "@/lib/deal-cards";
+import type { CategorySummary } from "@/lib/api/types";
 
 /** Active and not temporarily silenced by the refresh-cards cron. */
 export function isPlayable(): SQL {
@@ -62,12 +64,11 @@ export async function getDealHistory(
   return byPlayer;
 }
 
-export async function getActiveCategories(): Promise<string[]> {
-  const rows = await db
-    .selectDistinct({ category: wordCards.category })
+export async function getActiveCategories(): Promise<CategorySummary[]> {
+  return db
+    .select({ name: wordCards.category, cardCount: count() })
     .from(wordCards)
     .where(isPlayable())
+    .groupBy(wordCards.category)
     .orderBy(wordCards.category);
-
-  return rows.map((r) => r.category);
 }
