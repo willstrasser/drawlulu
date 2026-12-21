@@ -2,15 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { log } from "@/lib/logger";
+import type { CategorySummary } from "@/lib/api/types";
 
 type GameMeta = {
-  categories: string[];
+  categories: CategorySummary[];
   hostUserId: string;
   metaError: string | null;
 };
 
 export function useGameMeta(code: string): GameMeta {
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<CategorySummary[]>([]);
   const [hostUserId, setHostUserId] = useState<string>("");
   const [metaError, setMetaError] = useState<string | null>(null);
 

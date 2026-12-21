@@ -32,6 +32,9 @@ export type Storage = {
   timerEndsAt: number | null;
   currentGuesses: GuessEntry[];
   selectedCategory: string;
+  // Time limits the host picked in the lobby, in seconds.
+  promptSeconds: number;
+  guessSeconds: number;
   roundNumber: number;
   newGameCode: string;
   // Wall-clock ms when background music started for the room (null = paused).

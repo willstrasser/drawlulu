@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  LARGE_CATEGORIES,
   normalizeObjective,
   pickCardsToSilence,
   planRefill,
@@ -44,6 +45,13 @@ describe("pickCardsToSilence", () => {
   it("silences nothing when nothing was played", () => {
     expect(pickCardsToSilence(deck("Places", 30), 8)).toEqual([]);
   });
+
+  it("keeps a large category at its own, higher floor", () => {
+    const floor = LARGE_CATEGORIES.get("Animals")!;
+    const uses = Array.from({ length: 25 }, () => 1);
+    const cards = deck("Animals", floor + 3, uses);
+    expect(pickCardsToSilence(cards, 8)).toHaveLength(3);
+  });
 });
 
 describe("planRefill", () => {
@@ -67,6 +75,12 @@ describe("planRefill", () => {
 
   it("generates nothing when idle and nothing is short", () => {
     expect(planRefill(new Map([["Movies", 30]]), false, 12).total).toBe(0);
+  });
+
+  it("fills a large category up to its own target", () => {
+    const target = LARGE_CATEGORIES.get("Animals")!;
+    const { deficits } = planRefill(new Map([["Animals", 20]]), false, 12);
+    expect(deficits.get("Animals")).toBe(target - 20);
   });
 
   it("still fills real shortfalls while idle, without padding", () => {

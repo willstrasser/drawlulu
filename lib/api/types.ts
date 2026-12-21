@@ -108,7 +108,14 @@ export const GameInfoResponseSchema = z.object({
 });
 export type GameInfoResponse = z.infer<typeof GameInfoResponseSchema>;
 
+export const CategorySummarySchema = z.object({
+  name: z.string(),
+  /** Playable cards in the category. */
+  cardCount: z.number().int(),
+});
+export type CategorySummary = z.infer<typeof CategorySummarySchema>;
+
 export const CategoriesResponseSchema = z.object({
-  categories: z.array(z.string()),
+  categories: z.array(CategorySummarySchema),
 });
 export type CategoriesResponse = z.infer<typeof CategoriesResponseSchema>;

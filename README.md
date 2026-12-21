@@ -42,9 +42,9 @@ Open <http://localhost:3000>.
 
 `lobby` → `prompting` → `generating` → `guessing` → `revealing` → `scoreboard`
 
-- **Prompting** (60s): each player writes a prompt for their assigned target word, avoiding the taboo list. Auto-skips as soon as everyone submits.
+- **Prompting** (60s by default; the host can change it in the lobby): each player writes a prompt for their assigned target word, avoiding the taboo list. Auto-skips as soon as everyone submits.
 - **Generating**: host posts to `/api/games/[code]/generate`, which renders all prompts via fal.ai in parallel.
-- **Guessing** (30s per image): non-owners try to guess the target word. Auto-skips when every eligible guesser is correct.
+- **Guessing** (30s per image by default; also set in the lobby): non-owners try to guess the target word. Auto-skips when every eligible guesser is correct.
 - **Scoreboard**: prompters score if anyone guessed correctly (minus a penalty per taboo word used); guessers score by rank order.
 
 ## Architecture cheat-sheet

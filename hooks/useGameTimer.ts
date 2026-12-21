@@ -15,6 +15,7 @@ type UseGameTimerProps = {
   currentPromptIndex: number | null;
   prompts: PromptEntry[] | null;
   timerEndsAt: number | null;
+  guessSeconds: number;
   setGamePhase: (phase: GamePhase) => void;
   setTimerEndsAt: (endsAt: number | null) => void;
   setCurrentPromptIndex: (index: number) => void;
@@ -28,6 +29,7 @@ export function useGameTimer({
   currentPromptIndex,
   prompts,
   timerEndsAt,
+  guessSeconds,
   setGamePhase,
   setTimerEndsAt,
   setCurrentPromptIndex,
@@ -37,13 +39,15 @@ export function useGameTimer({
   const gamePhaseRef = useRef(gamePhase);
   const currentPromptIndexRef = useRef(currentPromptIndex);
   const promptsRef = useRef(prompts);
+  const guessSecondsRef = useRef(guessSeconds);
 
   // Keep refs in sync
   useEffect(() => {
     gamePhaseRef.current = gamePhase;
     currentPromptIndexRef.current = currentPromptIndex;
     promptsRef.current = prompts;
-  }, [gamePhase, currentPromptIndex, prompts]);
+    guessSecondsRef.current = guessSeconds;
+  }, [gamePhase, currentPromptIndex, prompts, guessSeconds]);
 
   const handleTimerEnd = useCallback(async () => {
     if (phaseTransitionRef.current) return;
@@ -52,6 +56,7 @@ export function useGameTimer({
     const phase = gamePhaseRef.current;
     const idx = currentPromptIndexRef.current ?? 0;
     const currentPrompts = promptsRef.current;
+    const guessMs = guessSecondsRef.current * 1000;
 
     if (phase === PHASE.PROMPTING) {
       setGamePhase(PHASE.GENERATING);
@@ -83,7 +88,7 @@ export function useGameTimer({
       setCurrentPromptIndex(0);
       clearGuesses();
       setGamePhase(PHASE.GUESSING);
-      setTimerEndsAt(Date.now() + 30000);
+      setTimerEndsAt(Date.now() + guessMs);
     } else if (phase === PHASE.GUESSING) {
       setGamePhase(PHASE.REVEALING);
       setTimerEndsAt(Date.now() + 7000);
@@ -93,7 +98,7 @@ export function useGameTimer({
       if (currentPrompts && nextIndex < currentPrompts.length) {
         setCurrentPromptIndex(nextIndex);
         setGamePhase(PHASE.GUESSING);
-        setTimerEndsAt(Date.now() + 30000);
+        setTimerEndsAt(Date.now() + guessMs);
       } else {
         setGamePhase(PHASE.SCOREBOARD);
         setTimerEndsAt(null);
