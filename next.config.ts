@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createWithVercelToolbar from "@vercel/toolbar/plugins/next";
+import { withWorkflow } from "workflow/next";
 
 const withVercelToolbar = createWithVercelToolbar();
 
@@ -69,4 +70,4 @@ const nextConfig: NextConfig = {
     ];
   },
 };
-export default withVercelToolbar(nextConfig);
+export default withWorkflow(withVercelToolbar(nextConfig));
