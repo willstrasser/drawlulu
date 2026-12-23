@@ -1,8 +1,19 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { getVercelOidcToken } from "@vercel/oidc";
 import { isWordCard, type WordCard } from "@/lib/cards";
 import { log } from "@/lib/logger";
 
-const client = new Anthropic();
+/**
+ * Claude via Vercel AI Gateway (Anthropic Messages API), for one billing
+ * balance, spend limits and request logs that outlive Hobby's log retention.
+ * Authenticates with AI_GATEWAY_API_KEY when set, else the project's OIDC
+ * token (automatic on Vercel; `vercel env pull` locally, valid 12h). Built
+ * per call so a long-running step picks up a refreshed token.
+ */
+async function gatewayClient(): Promise<Anthropic> {
+  const apiKey = process.env.AI_GATEWAY_API_KEY || (await getVercelOidcToken());
+  return new Anthropic({ apiKey, baseURL: "https://ai-gateway.vercel.sh" });
+}
 
 const MIN_TABOOS = 5;
 const MAX_CONTINUATIONS = 3;
@@ -75,6 +86,7 @@ with no markdown, code fences or commentary.`;
   const messages: Anthropic.MessageParam[] = [
     { role: "user", content: prompt },
   ];
+  const client = await gatewayClient();
   let response: Anthropic.Message | undefined;
 
   // Server-side web search can pause long turns; resend to let it continue.
@@ -83,7 +95,7 @@ with no markdown, code fences or commentary.`;
     if (timeout <= 0) throw new Error("Generation ran out of time");
     response = await client.messages.create(
       {
-        model: "claude-sonnet-4-6",
+        model: "anthropic/claude-sonnet-4.6",
         max_tokens: 16000,
         thinking: { type: "adaptive" },
         // Picking well-known, drawable trends doesn't need deep reasoning;
