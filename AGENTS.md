@@ -4,7 +4,7 @@ This file provides guidance to WARP (warp.dev) when working with code in this re
 
 ## Project Overview
 
-Drawlulu is a multiplayer AI image-guessing game (like Taboo meets AI art). Players write prompts to generate AI images while avoiding taboo words, then other players guess the target word from the generated image. Built with Next.js 16 (App Router), Liveblocks for real-time multiplayer, Clerk for auth, Drizzle ORM + Neon PostgreSQL for persistence, and fal.ai (Flux Schnell) for image generation.
+Drawlulu is a multiplayer AI image-guessing game (like Taboo meets AI art). Players write prompts to generate AI images while avoiding taboo words, then other players guess the target word from the generated image. Built with Next.js 16 (App Router), Liveblocks for real-time multiplayer, Clerk for auth, Drizzle ORM + Neon PostgreSQL for persistence, and Vercel AI Gateway (Flux 3 Klein) for image generation, with images stored in Vercel Blob.
 
 ## Build & Development Commands
 
@@ -17,7 +17,7 @@ Drawlulu is a multiplayer AI image-guessing game (like Taboo meets AI art). Play
 
 ## Required Environment Variables
 
-See `.env.local.example` for the full list: Clerk keys, `DATABASE_URL` (Neon PostgreSQL), `LIVEBLOCKS_SECRET_KEY`, and `FAL_KEY`.
+See `.env.local.example` for the full list: Clerk keys, `DATABASE_URL` (Neon PostgreSQL), `LIVEBLOCKS_SECRET_KEY`, and `BLOB_READ_WRITE_TOKEN`. AI Gateway authenticates with the project's Vercel OIDC token (`vercel env pull`) or `AI_GATEWAY_API_KEY`.
 
 ## Architecture
 
@@ -34,7 +34,7 @@ Client components read Liveblocks storage for UI state, and fetch from API route
 
 Defined in `lib/phases.ts`: `lobby` → `prompting` (60s) → `generating` → `guessing` (30s per image) → `scoreboard`. Both time limits are defaults; the host can change them in the lobby.
 
-The host client manages phase transitions via timer expiry in `app/game/[code]/page.tsx`. When all players submit prompts early, the timer is skipped. During `generating`, the host calls `POST /api/games/[code]/generate` which runs fal.ai image generation for all prompts in parallel.
+The host client manages phase transitions via timer expiry in `app/game/[code]/page.tsx`. When all players submit prompts early, the timer is skipped. During `generating`, the host calls `POST /api/games/[code]/generate` which generates images for all prompts in parallel through AI Gateway and stores them in Vercel Blob.
 
 ### API Routes
 
@@ -44,7 +44,7 @@ All under `app/api/games/`:
 - `POST /api/games/[code]/start` — Host starts round, assigns random taboo cards to players
 - `GET /api/games/[code]/my-assignment` — Player fetches their prompt assignment
 - `POST /api/games/[code]/prompt` — Submit prompt text (validates taboo words via `lib/utils.ts`)
-- `POST /api/games/[code]/generate` — Generate images for all prompts via fal.ai
+- `POST /api/games/[code]/generate` — Generate images for all prompts via AI Gateway (stored in Vercel Blob)
 - `GET /api/games/[code]/round-prompts` — Fetch all prompts with images for guessing phase
 - `POST /api/games/[code]/guess` — Submit a guess (scoring in `lib/scoring.ts`)
 - `GET /api/games/[code]/scores` — Fetch round scores and per-prompt breakdowns
@@ -74,10 +74,18 @@ Tailwind CSS v4 with a riso-print-inspired theme. Custom colors (`riso-teal`, `r
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -25,7 +25,6 @@ export const env = {
   DATABASE_URL: requireEnv("DATABASE_URL"),
   SESSION_SECRET: sessionSecret,
   LIVEBLOCKS_SECRET_KEY: requireEnv("LIVEBLOCKS_SECRET_KEY"),
-  FAL_KEY: requireEnv("FAL_KEY"),
   FLAGS_SECRET: requireEnv("FLAGS_SECRET"),
   CRON_SECRET: requireEnv("CRON_SECRET"),
 } as const;

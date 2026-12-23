@@ -10,7 +10,7 @@
  *    immediately (already in page.tsx).
  *  - DevPanel "Expire Timer" button: host advances the guessing phase after
  *    each image (button visible to everyone in dev mode).
- *  - MOCK_FAL=true: generate route returns a placeholder URL instantly.
+ *  - MOCK_IMAGES=true: generate route returns a placeholder URL instantly.
  *
  * Database isolation strategy:
  *  - globalSetup creates a fresh Neon branch per run → the branch already has
@@ -160,7 +160,7 @@ test("full happy-path round: lobby → prompting → generating → guessing →
 
   // Both submitted → allSubmitted effect fires on host → timer collapses to
   // now → useGameTimer calls /api/generate → phase transitions to GENERATING.
-  // Host reliably shows GENERATING; with MOCK_FAL the response is instant so
+  // Host reliably shows GENERATING; with MOCK_IMAGES the response is instant so
   // p2 may have already transitioned to GUESSING before we can catch it.
   await expect(hostPage.getByText("Generating Images...")).toBeVisible({
     timeout: 30_000,
