@@ -7,7 +7,8 @@ import { getSession } from "./iron-session";
  */
 export async function getUser(): Promise<SessionData | null> {
   const session = await getSession();
-  if (!session.userId) return null;
+  // iron-session 9 types every field as optional until a session is saved.
+  if (!session.userId || !session.username) return null;
   return {
     userId: session.userId,
     username: session.username,
