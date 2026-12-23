@@ -67,6 +67,8 @@ export default defineConfig({
       DATABASE_URL: databaseUrl,
       // Stub FAL — returns a placeholder image URL instantly.
       MOCK_IMAGES: "true",
+      // Canned AI-player prompt and guesses (no Claude calls in tests).
+      MOCK_AI: "true",
       // iron-session + Liveblocks keys from .env.test (test instances).
       SESSION_SECRET: process.env.SESSION_SECRET ?? "",
       LIVEBLOCKS_SECRET_KEY: process.env.LIVEBLOCKS_SECRET_KEY ?? "",

@@ -12,6 +12,8 @@ type UseGameActionsArgs = {
   selectedCategory: string | null | undefined;
   promptSeconds: number;
   guessSeconds: number;
+  /** Whether the host enabled the AI player in the lobby. */
+  aiPlayer: boolean;
   setMyPresence: SetMyPresence;
   storageMutations: StorageMutations;
 };
@@ -21,6 +23,7 @@ export function useGameActions({
   selectedCategory,
   promptSeconds,
   guessSeconds,
+  aiPlayer,
   setMyPresence,
   storageMutations,
 }: UseGameActionsArgs) {
@@ -39,7 +42,11 @@ export function useGameActions({
     const res = await fetch(`/api/games/${code}/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ playerUserIds, category: selectedCategory ?? "" }),
+      body: JSON.stringify({
+        playerUserIds,
+        category: selectedCategory ?? "",
+        includeAi: aiPlayer,
+      }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error ?? "Failed to start");

@@ -9,8 +9,10 @@ export {
 } from "@/lib/game-types";
 
 export const StartRequestSchema = z.object({
-  playerUserIds: z.array(z.string().uuid()).min(2),
+  // One human is enough when the AI player is included.
+  playerUserIds: z.array(z.string().uuid()).min(1),
   category: z.string().optional(),
+  includeAi: z.boolean().optional(),
 });
 export type StartRequest = z.infer<typeof StartRequestSchema>;
 

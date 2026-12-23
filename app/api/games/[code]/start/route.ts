@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { games, rounds, prompts, users } from "@/lib/db/schema";
 import { eq, max, inArray } from "drizzle-orm";
@@ -8,13 +9,23 @@ import { withGameContext } from "@/lib/api/with-game-context";
 import { errorResponse, jsonResponse } from "@/lib/api/json";
 import { parseBody } from "@/lib/api/zod";
 import { StartRequestSchema } from "@/lib/api/types";
+import { getAiUserId } from "@/lib/ai-player";
+import { playAiPromptTurn } from "@/lib/ai-turns";
+import { setRoomStorage } from "@/lib/liveblocks-server";
 
 export const POST = withGameContext(
   { requireHost: true },
-  async (request, { game }) => {
+  async (request, { game, code }) => {
     const parsed = await parseBody(request, StartRequestSchema);
     if (!parsed.ok) return parsed.response;
-    const { playerUserIds, category } = parsed.data;
+    const { category, includeAi } = parsed.data;
+
+    // The AI player (when enabled) plays alongside the humans as a regular
+    // player, so one person plus the AI is enough to start.
+    const aiUserId = includeAi ? await getAiUserId() : null;
+    const playerUserIds = aiUserId
+      ? [...parsed.data.playerUserIds.filter((id) => id !== aiUserId), aiUserId]
+      : parsed.data.playerUserIds;
 
     const playerUsers = await db
       .select()
@@ -110,6 +121,15 @@ export const POST = withGameContext(
         targetWord: p.targetWord,
         tabooWords: p.tabooWords,
       };
+    }
+
+    if (aiUserId) {
+      // Reset before responding so clients never see last round's flag;
+      // the AI's prompt arrives in the background and flips it back.
+      await setRoomStorage(code, { aiUserId, aiSubmitted: false });
+      after(() =>
+        playAiPromptTurn({ code, roundId: round.id, category: category ?? "" }),
+      );
     }
 
     return jsonResponse({
