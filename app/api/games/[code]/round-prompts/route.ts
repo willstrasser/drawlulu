@@ -3,6 +3,7 @@ import { prompts, users } from "@/lib/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { withGameContext } from "@/lib/api/with-game-context";
 import { jsonResponse } from "@/lib/api/json";
+import { isTrolled } from "@/lib/troll";
 
 export const GET = withGameContext(
   { requireRound: true, requirePlayer: true },
@@ -30,6 +31,7 @@ export const GET = withGameContext(
         imageUrl: p.imageUrl,
         forbiddenWordsUsed: p.forbiddenWordsUsed || [],
         sanitizedPrompt: p.sanitizedPrompt,
+        trolled: isTrolled(p.sanitizedPrompt),
       };
     });
 

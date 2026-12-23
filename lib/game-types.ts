@@ -13,6 +13,8 @@ export type PromptEntry = {
   imageUrl: string | null;
   forbiddenWordsUsed: string[];
   sanitizedPrompt: string | null;
+  /** No real prompt (fewer than two words); the AI drew a troll image. */
+  trolled: boolean;
 };
 
 export type PlayerScore = {
@@ -28,6 +30,7 @@ export type PromptBreakdown = {
   imageUrl: string | null;
   forbiddenWordsUsed: string[];
   sanitizedPrompt: string | null;
+  trolled: boolean;
   prompterPoints: number;
   correctGuesses: { username: string; points: number }[];
 };

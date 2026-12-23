@@ -81,7 +81,7 @@ export function RevealPhase({ prompt, correctGuesses }: RevealPhaseProps) {
         </motion.div>
       )}
 
-      {prompt.sanitizedPrompt && (
+      {(prompt.trolled || prompt.sanitizedPrompt) && (
         <motion.div
           className="w-full"
           initial={{ opacity: 0, x: -12 }}
@@ -90,13 +90,19 @@ export function RevealPhase({ prompt, correctGuesses }: RevealPhaseProps) {
         >
           <Card tint="accent" radius="lg">
             <p className="text-accent text-sm">
-              Their prompt:{" "}
-              <span className="font-medium">
-                <AnnotatedPrompt
-                  sanitizedPrompt={prompt.sanitizedPrompt}
-                  forbiddenWords={prompt.forbiddenWordsUsed}
-                />
-              </span>
+              {prompt.trolled ? (
+                "🤡 No real prompt, so the AI drew someone failing at it instead."
+              ) : (
+                <>
+                  Their prompt:{" "}
+                  <span className="font-medium">
+                    <AnnotatedPrompt
+                      sanitizedPrompt={prompt.sanitizedPrompt!}
+                      forbiddenWords={prompt.forbiddenWordsUsed}
+                    />
+                  </span>
+                </>
+              )}
             </p>
           </Card>
         </motion.div>

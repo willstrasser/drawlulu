@@ -1,4 +1,5 @@
 import type { PromptBreakdown } from "./game-types";
+import { isTrolled } from "./troll";
 
 const PROMPTER_BASE_POINTS = 50;
 const TABOO_PENALTY = 25;
@@ -7,8 +8,11 @@ const GUESSER_POINTS = [100, 75, 50, 30, 20, 10];
 export function getPrompterScore(
   anyoneGuessedCorrectly: boolean,
   forbiddenWordsUsed: number,
+  trolled = false,
 ): number {
-  if (!anyoneGuessedCorrectly) return 0;
+  // A trolled prompt's image names the target, so guessing it is no credit
+  // to the prompter.
+  if (!anyoneGuessedCorrectly || trolled) return 0;
   return Math.max(0, PROMPTER_BASE_POINTS - forbiddenWordsUsed * TABOO_PENALTY);
 }
 
@@ -71,7 +75,8 @@ export function computeRoundScores(
     const promptGuesses = guessesByPromptId.get(prompt.id) ?? [];
     const anyCorrect = promptGuesses.some((g) => g.isCorrect);
     const forbiddenCount = (prompt.forbiddenWordsUsed ?? []).length;
-    const prompterScore = getPrompterScore(anyCorrect, forbiddenCount);
+    const trolled = isTrolled(prompt.sanitizedPrompt);
+    const prompterScore = getPrompterScore(anyCorrect, forbiddenCount, trolled);
 
     ensureBucket(scoreMap, prompter).score += prompterScore;
 
@@ -95,6 +100,7 @@ export function computeRoundScores(
       imageUrl: prompt.imageUrl,
       forbiddenWordsUsed: prompt.forbiddenWordsUsed ?? [],
       sanitizedPrompt: prompt.sanitizedPrompt,
+      trolled,
       prompterPoints: prompterScore,
       correctGuesses: correctGuessDetails,
     });
@@ -117,7 +123,8 @@ export function computeCumulativeScores(
     const promptGuesses = guessesByPromptId.get(prompt.id) ?? [];
     const anyCorrect = promptGuesses.some((g) => g.isCorrect);
     const forbiddenCount = (prompt.forbiddenWordsUsed ?? []).length;
-    const prompterScore = getPrompterScore(anyCorrect, forbiddenCount);
+    const trolled = isTrolled(prompt.sanitizedPrompt);
+    const prompterScore = getPrompterScore(anyCorrect, forbiddenCount, trolled);
 
     ensureBucket(scoreMap, prompter).score += prompterScore;
 
