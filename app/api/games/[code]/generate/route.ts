@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { rounds, prompts } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { generateImage } from "@/lib/image-gen";
+import { isTrolled, trollPrompt } from "@/lib/troll";
 import { withGameContext } from "@/lib/api/with-game-context";
 import { jsonResponse } from "@/lib/api/json";
 import { log } from "@/lib/logger";
@@ -18,11 +19,15 @@ export const POST = withGameContext(
 
     const results = await Promise.allSettled(
       roundPrompts.map(async (p) => {
-        if (!p.sanitizedPrompt) return null;
+        // No real prompt? The AI draws someone failing at it instead, and
+        // the player is stuck with that image.
+        const imagePrompt = isTrolled(p.sanitizedPrompt)
+          ? trollPrompt(p.targetWord)
+          : p.sanitizedPrompt!;
         const imageUrl =
           process.env.MOCK_IMAGES === "true"
             ? MOCK_IMAGE
-            : await generateImage(p.sanitizedPrompt, p.id);
+            : await generateImage(imagePrompt, p.id);
         await db.update(prompts).set({ imageUrl }).where(eq(prompts.id, p.id));
         return { promptId: p.id, imageUrl };
       }),
@@ -34,7 +39,7 @@ export const POST = withGameContext(
         log.error("generate", "Image generation failed for prompt", r.reason, {
           promptId: roundPrompts[i]?.id,
         });
-      } else if (r.value !== null) {
+      } else {
         generated.push(r.value);
       }
     }

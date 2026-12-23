@@ -210,7 +210,9 @@ function GuessForm({
             <span className="font-bold">{currentPrompt.targetWord}</span>
           </p>
           <p className="text-accent/70 text-sm mt-1">
-            Watch others try to guess...
+            {currentPrompt.trolled
+              ? "🤡 You didn't write a real prompt, so the AI drew this for you."
+              : "Watch others try to guess..."}
           </p>
         </Card>
       ) : hasGuessedCorrectly ? (

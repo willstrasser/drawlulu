@@ -28,6 +28,10 @@ describe("getPrompterScore", () => {
     expect(getPrompterScore(true, 2)).toBe(0);
   });
 
+  it("gives a trolled prompt nothing even when someone guesses it", () => {
+    expect(getPrompterScore(true, 0, true)).toBe(0);
+  });
+
   it("floors at 0 when taboo penalty would go negative", () => {
     expect(getPrompterScore(true, 3)).toBe(0);
     expect(getPrompterScore(true, 99)).toBe(0);
@@ -70,7 +74,7 @@ function makePrompt(
     targetWord: `target-${id}`,
     imageUrl: null,
     forbiddenWordsUsed: [],
-    sanitizedPrompt: null,
+    sanitizedPrompt: "a perfectly good prompt",
     ...overrides,
   };
 }
@@ -178,6 +182,40 @@ describe("computeRoundScores", () => {
 
     expect(Object.keys(scoreMap)).toEqual([]);
     expect(breakdowns).toEqual([]);
+  });
+});
+
+describe("trolled prompts", () => {
+  it("scores guessers normally but gives the trolled prompter nothing", () => {
+    const userMap: UserMap = new Map([
+      ["a", makeUser("a", "Alice")],
+      ["b", makeUser("b", "Bob")],
+    ]);
+    const prompts: ScorePromptRow[] = [
+      makePrompt("p1", "a", { sanitizedPrompt: null }),
+      makePrompt("p2", "b", { sanitizedPrompt: "zootopia" }),
+    ];
+    const guesses: ScoreGuessRow[] = [
+      { promptId: "p1", userId: "b", isCorrect: true, pointsAwarded: 100 },
+      { promptId: "p2", userId: "a", isCorrect: true, pointsAwarded: 100 },
+    ];
+
+    const { scoreMap, breakdowns } = computeRoundScores(
+      prompts,
+      buildGuessIndex(guesses),
+      userMap,
+    );
+
+    expect(scoreMap["a"]!.score).toBe(100);
+    expect(scoreMap["b"]!.score).toBe(100);
+    expect(breakdowns.map((b) => [b.trolled, b.prompterPoints])).toEqual([
+      [true, 0],
+      [true, 0],
+    ]);
+    expect(
+      computeCumulativeScores(prompts, buildGuessIndex(guesses), userMap)["a"]!
+        .score,
+    ).toBe(100);
   });
 });
 

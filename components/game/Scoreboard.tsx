@@ -166,13 +166,19 @@ export function Scoreboard({
                         <span className="text-gray-500 font-normal">drew</span>{" "}
                         <span className="text-primary">{b.targetWord}</span>
                       </p>
-                      {b.sanitizedPrompt && (
+                      {b.trolled ? (
                         <p className="text-sm text-gray-600 mt-0.5">
-                          <AnnotatedPrompt
-                            sanitizedPrompt={b.sanitizedPrompt}
-                            forbiddenWords={b.forbiddenWordsUsed}
-                          />
+                          🤡 No real prompt, so the AI trolled them
                         </p>
+                      ) : (
+                        b.sanitizedPrompt && (
+                          <p className="text-sm text-gray-600 mt-0.5">
+                            <AnnotatedPrompt
+                              sanitizedPrompt={b.sanitizedPrompt}
+                              forbiddenWords={b.forbiddenWordsUsed}
+                            />
+                          </p>
+                        )
                       )}
                       <p className="text-sm text-gray-600 mt-0.5">
                         Prompter bonus:{" "}
