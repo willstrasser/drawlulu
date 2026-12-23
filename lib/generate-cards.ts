@@ -1,18 +1,18 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { getVercelOidcToken } from "@vercel/oidc";
+import { AI_GATEWAY_URL, aiGatewayCredential } from "@/lib/ai-gateway";
 import { isWordCard, type WordCard } from "@/lib/cards";
 import { log } from "@/lib/logger";
 
 /**
  * Claude via Vercel AI Gateway (Anthropic Messages API), for one billing
  * balance, spend limits and request logs that outlive Hobby's log retention.
- * Authenticates with AI_GATEWAY_API_KEY when set, else the project's OIDC
- * token (automatic on Vercel; `vercel env pull` locally, valid 12h). Built
- * per call so a long-running step picks up a refreshed token.
+ * Built per call so a long-running step picks up a refreshed token.
  */
 async function gatewayClient(): Promise<Anthropic> {
-  const apiKey = process.env.AI_GATEWAY_API_KEY || (await getVercelOidcToken());
-  return new Anthropic({ apiKey, baseURL: "https://ai-gateway.vercel.sh" });
+  return new Anthropic({
+    apiKey: await aiGatewayCredential(),
+    baseURL: AI_GATEWAY_URL,
+  });
 }
 
 const MIN_TABOOS = 5;

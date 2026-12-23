@@ -66,7 +66,7 @@ export default defineConfig({
       // though Next.js's dotenv loading would otherwise load .env (prod URL).
       DATABASE_URL: databaseUrl,
       // Stub FAL — returns a placeholder image URL instantly.
-      MOCK_FAL: "true",
+      MOCK_IMAGES: "true",
       // iron-session + Liveblocks keys from .env.test (test instances).
       SESSION_SECRET: process.env.SESSION_SECRET ?? "",
       LIVEBLOCKS_SECRET_KEY: process.env.LIVEBLOCKS_SECRET_KEY ?? "",

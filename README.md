@@ -1,13 +1,13 @@
 # Drawlulu
 
-A multiplayer AI image-guessing party game. Each round you're handed a secret word (say, "Sun") and a list of taboo words you can't use ("Star", "Hot", "Light"). You write a prompt; fal.ai turns it into an image; everyone else tries to guess your word from what came out.
+A multiplayer AI image-guessing party game. Each round you're handed a secret word (say, "Sun") and a list of taboo words you can't use ("Star", "Hot", "Light"). You write a prompt; an AI image model turns it into an image; everyone else tries to guess your word from what came out.
 
 ## Stack
 
 - **Next.js 16** App Router · React 19 · TypeScript
 - **Liveblocks** for real-time room state (phase, timer, guesses, presence)
 - **Neon Postgres** + **Drizzle ORM** for users / games / rounds / scores
-- **fal.ai** (Flux Schnell) for image generation
+- **Vercel AI Gateway** for Claude (card generation) and images (Flux 3 Klein), with images stored in **Vercel Blob**
 - **iron-session** for auth (guest + optional Google OAuth)
 - **Tailwind v4** in a riso-print theme
 
@@ -26,7 +26,7 @@ Open <http://localhost:3000>.
 
 ### Environment
 
-`.env.local.example` is the source of truth. Required for the app to boot: `SESSION_SECRET` (32+ chars), `DATABASE_URL`, `LIVEBLOCKS_SECRET_KEY`, `FAL_KEY`, `FLAGS_SECRET`, `CRON_SECRET`. Google OAuth keys are optional — without them players sign in with a guest name only.
+`.env.local.example` is the source of truth. Required for the app to boot: `SESSION_SECRET` (32+ chars), `DATABASE_URL`, `LIVEBLOCKS_SECRET_KEY`, `FLAGS_SECRET`, `CRON_SECRET`. Google OAuth keys are optional — without them players sign in with a guest name only.
 
 ## Scripts
 
@@ -43,7 +43,7 @@ Open <http://localhost:3000>.
 `lobby` → `prompting` → `generating` → `guessing` → `revealing` → `scoreboard`
 
 - **Prompting** (60s by default; the host can change it in the lobby): each player writes a prompt for their assigned target word, avoiding the taboo list. Auto-skips as soon as everyone submits.
-- **Generating**: host posts to `/api/games/[code]/generate`, which renders all prompts via fal.ai in parallel.
+- **Generating**: host posts to `/api/games/[code]/generate`, which renders all prompts through AI Gateway in parallel and stores the images in Vercel Blob.
 - **Guessing** (30s per image by default; also set in the lobby): non-owners try to guess the target word. Auto-skips when every eligible guesser is correct.
 - **Scoreboard**: prompters score if anyone guessed correctly (minus a penalty per taboo word used); guessers score by rank order.
 

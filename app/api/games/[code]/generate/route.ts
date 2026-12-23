@@ -1,12 +1,12 @@
 import { db } from "@/lib/db";
 import { rounds, prompts } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { generateImage } from "@/lib/fal";
+import { generateImage } from "@/lib/image-gen";
 import { withGameContext } from "@/lib/api/with-game-context";
 import { jsonResponse } from "@/lib/api/json";
 import { log } from "@/lib/logger";
 
-const MOCK_FAL_IMAGE = "https://placehold.co/512x512.png";
+const MOCK_IMAGE = "https://placehold.co/512x512.png";
 
 export const POST = withGameContext(
   { requireRound: true, requireHost: true },
@@ -20,9 +20,9 @@ export const POST = withGameContext(
       roundPrompts.map(async (p) => {
         if (!p.sanitizedPrompt) return null;
         const imageUrl =
-          process.env.MOCK_FAL === "true"
-            ? MOCK_FAL_IMAGE
-            : await generateImage(p.sanitizedPrompt);
+          process.env.MOCK_IMAGES === "true"
+            ? MOCK_IMAGE
+            : await generateImage(p.sanitizedPrompt, p.id);
         await db.update(prompts).set({ imageUrl }).where(eq(prompts.id, p.id));
         return { promptId: p.id, imageUrl };
       }),
