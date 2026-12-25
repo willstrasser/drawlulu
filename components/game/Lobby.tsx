@@ -9,7 +9,7 @@ import {
 import { AI_PLAYER_NAME } from "@/lib/ai-constants";
 import { PlayerList } from "./PlayerList";
 import { motion } from "motion/react";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { log } from "@/lib/logger";
 import { StampButton } from "@/components/ui/StampButton";
 import { PhaseShell } from "@/components/ui/PhaseShell";
@@ -22,6 +22,8 @@ type LobbyProps = {
   isHost: boolean;
   onStart: (playerUserIds: string[]) => Promise<void>;
   categories: CategorySummary[];
+  /** False when AI Gateway credit is too low to offer the AI player. */
+  aiAvailable: boolean;
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
   promptSeconds: number;
@@ -44,6 +46,7 @@ export function Lobby({
   isHost,
   onStart,
   categories,
+  aiAvailable,
   selectedCategory,
   onSelectCategory,
   promptSeconds,
@@ -58,6 +61,11 @@ export function Lobby({
   const setAiPlayer = useMutation(({ storage }, enabled: boolean) => {
     storage.set("aiPlayer", enabled);
   }, []);
+
+  // Out of credit: switch the AI player off so the lobby count stays honest.
+  useEffect(() => {
+    if (isHost && aiPlayer && !aiAvailable) setAiPlayer(false);
+  }, [isHost, aiPlayer, aiAvailable, setAiPlayer]);
 
   const handleStart = () => {
     if (!self) return;
@@ -74,7 +82,7 @@ export function Lobby({
   };
 
   // The AI player counts, so one person can play against it.
-  const playerCount = others.length + 1 + (aiPlayer ? 1 : 0);
+  const playerCount = others.length + 1 + (aiPlayer && aiAvailable ? 1 : 0);
   const canStart = isHost && playerCount >= 2 && selectedCategory !== "";
 
   return (
@@ -96,12 +104,15 @@ export function Lobby({
           <button
             type="button"
             onClick={() => setAiPlayer(!aiPlayer)}
-            className="mt-2 w-full rounded-lg border-2 border-dashed border-accent/40 px-3 py-2 text-sm font-medium text-accent hover:bg-accent/10 transition-colors"
+            disabled={!aiAvailable}
+            className="mt-2 w-full rounded-lg border-2 border-dashed border-accent/40 px-3 py-2 text-sm font-medium text-accent hover:bg-accent/10 transition-colors disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
           >
             <Morph variant="status">
-              {aiPlayer
-                ? `Remove ${AI_PLAYER_NAME}`
-                : `Add ${AI_PLAYER_NAME} (AI player)`}
+              {!aiAvailable
+                ? `${AI_PLAYER_NAME} is out of credits right now`
+                : aiPlayer
+                  ? `Remove ${AI_PLAYER_NAME}`
+                  : `Add ${AI_PLAYER_NAME} (AI player)`}
             </Morph>
           </button>
         )}

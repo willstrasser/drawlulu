@@ -18,6 +18,7 @@ import {
   setRoomStorage,
 } from "@/lib/liveblocks-server";
 import { validateTabooWords } from "@/lib/utils";
+import { isAiPlayerAvailable } from "@/lib/ai-availability";
 import { PHASE } from "@/lib/phases";
 import { log } from "@/lib/logger";
 
@@ -80,6 +81,8 @@ export async function playAiGuessTurn({
   category: string;
 }): Promise<void> {
   try {
+    // Credit can run out mid-game; then the AI just stops guessing.
+    if (!(await isAiPlayerAvailable())) return;
     const aiUserId = await getAiUserId();
     const [prompt] = await db
       .select()

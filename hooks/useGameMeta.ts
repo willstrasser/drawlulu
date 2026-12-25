@@ -7,12 +7,15 @@ import type { CategorySummary } from "@/lib/api/types";
 type GameMeta = {
   categories: CategorySummary[];
   hostUserId: string;
+  /** Whether the AI player can be offered (enough AI Gateway credit). */
+  aiAvailable: boolean;
   metaError: string | null;
 };
 
 export function useGameMeta(code: string): GameMeta {
   const [categories, setCategories] = useState<CategorySummary[]>([]);
   const [hostUserId, setHostUserId] = useState<string>("");
+  const [aiAvailable, setAiAvailable] = useState(false);
   const [metaError, setMetaError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,6 +49,7 @@ export function useGameMeta(code: string): GameMeta {
       .then((d) => {
         if (cancelled) return;
         if (d.hostUserId) setHostUserId(d.hostUserId);
+        setAiAvailable(d.aiAvailable === true);
       })
       .catch((e) => {
         if (cancelled) return;
@@ -56,5 +60,5 @@ export function useGameMeta(code: string): GameMeta {
     };
   }, [code]);
 
-  return { categories, hostUserId, metaError };
+  return { categories, hostUserId, aiAvailable, metaError };
 }
