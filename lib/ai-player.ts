@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { AI_GATEWAY_URL, aiGatewayCredential } from "@/lib/ai-gateway";
+import { detectImageType } from "@/lib/image-type";
 
 import { AI_MAX_GUESSES, AI_PLAYER_NAME } from "@/lib/ai-constants";
 
@@ -91,13 +92,13 @@ export async function pickAiGuesses({
 
   const res = await fetch(imageUrl);
   if (!res.ok) throw new Error(`Couldn't load image: ${res.status}`);
-  const contentType = res.headers.get("content-type") ?? "image/png";
-  const mediaType = (
-    ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(contentType)
-      ? contentType
-      : "image/png"
-  ) as "image/png" | "image/jpeg" | "image/webp" | "image/gif";
-  const data = Buffer.from(await res.arrayBuffer()).toString("base64");
+  const bytes = Buffer.from(await res.arrayBuffer());
+  // Use the real format: stored labels have been wrong (JPEG saved as PNG),
+  // and Claude rejects a media type that doesn't match the bytes.
+  const type = detectImageType(bytes);
+  if (!type) throw new Error("Unrecognized image format");
+  const mediaType = type.mediaType;
+  const data = bytes.toString("base64");
 
   const message = await (
     await claude()
