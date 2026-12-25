@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guessDelaysMs, parseGuesses } from "./ai-player";
+import { guessDelaysMs, parseGuesses, parsePromptReply } from "./ai-player";
 
 describe("parseGuesses", () => {
   it("reads a JSON array, trimming and de-duplicating", () => {
@@ -33,5 +33,21 @@ describe("guessDelaysMs", () => {
 
   it("only schedules as many guesses as it has", () => {
     expect(guessDelaysMs(30_000, 1)).toEqual([9_000]);
+  });
+});
+
+describe("parsePromptReply", () => {
+  it("reads the structured prompt", () => {
+    expect(parsePromptReply('{"prompt":" A winged goddess sprinting "}')).toBe(
+      "A winged goddess sprinting",
+    );
+  });
+
+  it("keeps only the first line of a plain reply, dropping self-talk", () => {
+    expect(
+      parsePromptReply(
+        "A winged goddess sprinting up marble steps\n\nWait, that's 16 words, fine.",
+      ),
+    ).toBe("A winged goddess sprinting up marble steps");
   });
 });

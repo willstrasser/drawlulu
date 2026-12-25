@@ -60,7 +60,20 @@ export async function writeAiPrompt({
   ).messages.create({
     model: MODEL,
     max_tokens: 1000,
-    output_config: { effort: "low" },
+    output_config: {
+      effort: "low",
+      // A JSON field holds only the final prompt; plain text replies have
+      // included drafts and self-corrections ("Wait, ... Corrected:").
+      format: {
+        type: "json_schema",
+        schema: {
+          type: "object",
+          properties: { prompt: { type: "string" } },
+          required: ["prompt"],
+          additionalProperties: false,
+        },
+      },
+    },
     messages: [
       {
         role: "user",
@@ -69,12 +82,30 @@ export async function writeAiPrompt({
 Target: ${targetWord}
 Category: ${category || "anything"}
 Never use these taboo words, or the target itself: ${tabooWords.join(", ")}
-
-Reply with only the prompt.`,
+Don't describe logos or trademarks; image models refuse to draw them.`,
       },
     ],
   });
-  return text(message).replace(/^["']|["']$/g, "");
+  return parsePromptReply(text(message));
+}
+
+/** Reads the prompt from a structured reply; falls back to the first line. */
+export function parsePromptReply(reply: string): string {
+  try {
+    const parsed: unknown = JSON.parse(reply);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      typeof (parsed as { prompt?: unknown }).prompt === "string"
+    ) {
+      return (parsed as { prompt: string }).prompt.trim();
+    }
+  } catch {
+    // Not JSON; fall through.
+  }
+  return (reply.split("\n").find((line) => line.trim()) ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "");
 }
 
 /** Looks at an image and returns up to AI_MAX_GUESSES guesses, best first. */
