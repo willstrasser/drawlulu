@@ -27,7 +27,19 @@ export const POST = withGameContext(
         const imageUrl =
           process.env.MOCK_IMAGES === "true"
             ? MOCK_IMAGE
-            : await generateImage(imagePrompt, p.id);
+            : await generateImage(imagePrompt, p.id).catch((error) => {
+                // One retry: a transient failure otherwise leaves the player
+                // with "No image generated" for the whole round.
+                log.error(
+                  "generate",
+                  "Image generation failed; retrying",
+                  error,
+                  {
+                    promptId: p.id,
+                  },
+                );
+                return generateImage(imagePrompt, p.id);
+              });
         await db.update(prompts).set({ imageUrl }).where(eq(prompts.id, p.id));
         return { promptId: p.id, imageUrl };
       }),

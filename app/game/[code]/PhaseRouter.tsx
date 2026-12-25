@@ -37,6 +37,7 @@ type PhaseRouterProps = {
   hasSubmittedPrompt: boolean;
   // Lobby settings
   categories: CategorySummary[];
+  aiAvailable: boolean;
   promptSeconds: number;
   guessSeconds: number;
   // Handlers
@@ -67,6 +68,7 @@ export function PhaseRouter({
   fetchError,
   hasSubmittedPrompt,
   categories,
+  aiAvailable,
   promptSeconds,
   guessSeconds,
   onStart,
@@ -86,6 +88,7 @@ export function PhaseRouter({
         isHost={isHost}
         onStart={onStart}
         categories={categories}
+        aiAvailable={aiAvailable}
         selectedCategory={selectedCategory ?? ""}
         onSelectCategory={onSelectCategory}
         promptSeconds={promptSeconds}
