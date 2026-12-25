@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   RoomProvider,
@@ -25,6 +25,7 @@ import { useGameMeta } from "@/hooks/useGameMeta";
 import { useGameActions } from "@/hooks/useGameActions";
 import { PHASE_SPRING } from "@/components/ui/motion-presets";
 import { DEFAULT_GUESS_SECONDS, DEFAULT_PROMPT_SECONDS } from "@/lib/phases";
+import { log } from "@/lib/logger";
 import { PhaseRouter } from "./PhaseRouter";
 
 function GameRoom({
@@ -51,6 +52,9 @@ function GameRoom({
     useStorage((root) => root.promptSeconds) ?? DEFAULT_PROMPT_SECONDS;
   const guessSeconds =
     useStorage((root) => root.guessSeconds) ?? DEFAULT_GUESS_SECONDS;
+  const aiPlayer = useStorage((root) => root.aiPlayer) ?? false;
+  const aiUserId = useStorage((root) => root.aiUserId) ?? "";
+  const aiSubmitted = useStorage((root) => root.aiSubmitted) ?? false;
 
   const [myPresence, setMyPresence] = useMyPresence();
   const hasSubmittedPrompt = myPresence?.hasSubmittedPrompt ?? false;
@@ -85,6 +89,7 @@ function GameRoom({
     selectedCategory,
     promptSeconds,
     guessSeconds,
+    aiPlayer,
     setMyPresence,
     storageMutations: mutations,
   });
@@ -142,7 +147,8 @@ function GameRoom({
   const allSubmitted =
     gamePhase === PHASE.PROMPTING &&
     self?.presence.hasSubmittedPrompt &&
-    others.every((o) => o.presence.hasSubmittedPrompt);
+    others.every((o) => o.presence.hasSubmittedPrompt) &&
+    (!aiPlayer || aiSubmitted);
 
   useEffect(() => {
     if (
@@ -162,9 +168,11 @@ function GameRoom({
     if (!prompts || currentPromptIndex == null) return false;
     const current = prompts[currentPromptIndex];
     if (!current) return false;
-    const guesserIds = [self?.id, ...others.map((o) => o.id)].filter(
-      (id): id is string => Boolean(id) && id !== current.userId,
-    );
+    const guesserIds = [
+      self?.id,
+      ...others.map((o) => o.id),
+      aiPlayer ? aiUserId : undefined,
+    ].filter((id): id is string => Boolean(id) && id !== current.userId);
     if (guesserIds.length === 0) return false;
     const correctIds = new Set(
       (currentGuesses ?? []).filter((g) => g.isCorrect).map((g) => g.userId),
@@ -177,6 +185,38 @@ function GameRoom({
       setTimerEndsAt(Date.now());
     }
   }, [isHost, allGuessed, timerEndsAt, setTimerEndsAt]);
+
+  // The host asks the server to have the AI player guess each new image
+  // (once per image). Waits for the guessing timer so the AI can pace its
+  // guesses across the real window.
+  const aiGuessRequested = useRef(new Set<string>());
+  useEffect(() => {
+    if (!isHost || !aiPlayer || gamePhase !== PHASE.GUESSING) return;
+    if (!prompts || currentPromptIndex == null || !timerEndsAt) return;
+    const current = prompts[currentPromptIndex];
+    if (!current || current.userId === aiUserId) return;
+    if (aiGuessRequested.current.has(current.promptId)) return;
+    aiGuessRequested.current.add(current.promptId);
+    fetch(`/api/games/${code}/ai/guess`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        promptId: current.promptId,
+        promptIndex: currentPromptIndex,
+        category: selectedCategory ?? "",
+      }),
+    }).catch((error) => log.error("ai-player", "Guess request failed", error));
+  }, [
+    isHost,
+    aiPlayer,
+    aiUserId,
+    gamePhase,
+    prompts,
+    currentPromptIndex,
+    timerEndsAt,
+    code,
+    selectedCategory,
+  ]);
 
   if (!storageLoaded) {
     return (
@@ -308,6 +348,7 @@ function GamePageInner({
           roundNumber: 1,
           newGameCode: "",
           musicStartedAt: null,
+          aiPlayer: false,
         }}
       >
         <GameRoom code={code} showDevPanel={showDevPanel} />

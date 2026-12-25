@@ -41,6 +41,12 @@ export type Storage = {
   // All players seek to (now - musicStartedAt) % duration so the track stays
   // in sync across clients.
   musicStartedAt: number | null;
+  // Optional AI competitor ("Lulu"). The host toggles aiPlayer in the lobby;
+  // the server sets aiUserId when a round starts and aiSubmitted once the AI
+  // has written its prompt. Missing in rooms created before the AI existed.
+  aiPlayer?: boolean;
+  aiUserId?: string;
+  aiSubmitted?: boolean;
 };
 
 export type UserMeta = {

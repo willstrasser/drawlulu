@@ -1,6 +1,12 @@
 "use client";
 
-import { useOthers, useSelf } from "@/liveblocks.config";
+import {
+  useMutation,
+  useOthers,
+  useSelf,
+  useStorage,
+} from "@/liveblocks.config";
+import { AI_PLAYER_NAME } from "@/lib/ai-constants";
 import { PlayerList } from "./PlayerList";
 import { motion } from "motion/react";
 import { useState, useTransition } from "react";
@@ -48,6 +54,10 @@ export function Lobby({
   const others = useOthers();
   const self = useSelf();
   const [starting, startStarting] = useTransition();
+  const aiPlayer = useStorage((root) => root.aiPlayer) ?? false;
+  const setAiPlayer = useMutation(({ storage }, enabled: boolean) => {
+    storage.set("aiPlayer", enabled);
+  }, []);
 
   const handleStart = () => {
     if (!self) return;
@@ -63,7 +73,8 @@ export function Lobby({
     });
   };
 
-  const playerCount = others.length + 1;
+  // The AI player counts, so one person can play against it.
+  const playerCount = others.length + 1 + (aiPlayer ? 1 : 0);
   const canStart = isHost && playerCount >= 2 && selectedCategory !== "";
 
   return (
@@ -81,6 +92,19 @@ export function Lobby({
 
       <div className="w-full max-w-sm">
         <PlayerList />
+        {isHost && (
+          <button
+            type="button"
+            onClick={() => setAiPlayer(!aiPlayer)}
+            className="mt-2 w-full rounded-lg border-2 border-dashed border-accent/40 px-3 py-2 text-sm font-medium text-accent hover:bg-accent/10 transition-colors"
+          >
+            <Morph variant="status">
+              {aiPlayer
+                ? `Remove ${AI_PLAYER_NAME}`
+                : `Add ${AI_PLAYER_NAME} (AI player)`}
+            </Morph>
+          </button>
+        )}
       </div>
 
       <div className="w-full max-w-sm">

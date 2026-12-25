@@ -13,7 +13,7 @@ import { Morph } from "@/components/ui/Morph";
 import { PhaseShell, phaseShell } from "@/components/ui/PhaseShell";
 import { log } from "@/lib/logger";
 import { usePromptDraft } from "@/hooks/usePromptDraft";
-import { useOthers } from "@/liveblocks.config";
+import { useOthers, useStorage } from "@/liveblocks.config";
 
 type PromptPhaseProps = {
   targetWord: string;
@@ -52,10 +52,13 @@ export function PromptPhase({
   category,
 }: PromptPhaseProps) {
   const others = useOthers();
-  const totalPlayers = others.length + 1;
+  const aiPlayer = useStorage((root) => root.aiPlayer) ?? false;
+  const aiSubmitted = useStorage((root) => root.aiSubmitted) ?? false;
+  const totalPlayers = others.length + 1 + (aiPlayer ? 1 : 0);
   const submittedCount =
     others.filter((o) => o.presence.hasSubmittedPrompt).length +
-    (hasSubmitted ? 1 : 0);
+    (hasSubmitted ? 1 : 0) +
+    (aiPlayer && aiSubmitted ? 1 : 0);
 
   const { onDraftChange, markSaved } = usePromptDraft({
     roomCode,
