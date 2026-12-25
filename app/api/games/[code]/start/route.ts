@@ -10,6 +10,7 @@ import { errorResponse, jsonResponse } from "@/lib/api/json";
 import { parseBody } from "@/lib/api/zod";
 import { StartRequestSchema } from "@/lib/api/types";
 import { getAiUserId } from "@/lib/ai-player";
+import { isAiPlayerAvailable } from "@/lib/ai-availability";
 import { playAiPromptTurn } from "@/lib/ai-turns";
 import { setRoomStorage } from "@/lib/liveblocks-server";
 
@@ -21,8 +22,20 @@ export const POST = withGameContext(
     const { category, includeAi } = parsed.data;
 
     // The AI player (when enabled) plays alongside the humans as a regular
-    // player, so one person plus the AI is enough to start.
-    const aiUserId = includeAi ? await getAiUserId() : null;
+    // player, so one person plus the AI is enough to start. Out of AI
+    // Gateway credit, it sits out: the round goes ahead without it if there
+    // are still two humans.
+    const aiAvailable = includeAi && (await isAiPlayerAvailable());
+    if (includeAi && !aiAvailable) {
+      await setRoomStorage(code, { aiPlayer: false });
+      if (parsed.data.playerUserIds.length < 2) {
+        return errorResponse(
+          "Lulu is out of credits right now. Remove Lulu or invite a friend.",
+          409,
+        );
+      }
+    }
+    const aiUserId = aiAvailable ? await getAiUserId() : null;
     const playerUserIds = aiUserId
       ? [...parsed.data.playerUserIds.filter((id) => id !== aiUserId), aiUserId]
       : parsed.data.playerUserIds;

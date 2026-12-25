@@ -64,7 +64,7 @@ function GameRoom({
   // The DB row is the authority on who hosts. This used to be mirrored into
   // Liveblocks storage by the host, but that write could be lost when two
   // players connected to a brand-new room at once, leaving nobody as host.
-  const { categories, hostUserId } = useGameMeta(code);
+  const { categories, hostUserId, aiAvailable } = useGameMeta(code);
   const isHost = Boolean(hostUserId) && self?.id === hostUserId;
 
   const mutations = useStorageMutations();
@@ -284,6 +284,7 @@ function GameRoom({
               fetchError={fetchError}
               hasSubmittedPrompt={hasSubmittedPrompt}
               categories={categories}
+              aiAvailable={aiAvailable}
               promptSeconds={promptSeconds}
               guessSeconds={guessSeconds}
               onStart={handleStart}
