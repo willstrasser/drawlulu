@@ -28,19 +28,34 @@ function singular(text: string): string {
     .join(" ");
 }
 
-/** Edit distance, capped: returns limit + 1 once it's clearly further. */
+/**
+ * Whether `a` can become `b` in at most `limit` typos: inserting, deleting
+ * or replacing one character, or swapping two adjacent ones ("flamnigo" →
+ * "flamingo" is one typo, not two). This is Damerau–Levenshtein distance in
+ * its "optimal string alignment" form, computed with the standard dynamic
+ * programming table but keeping only the last three rows. Returns early only
+ * when the lengths alone rule it out.
+ */
 function withinEdits(a: string, b: string, limit: number): boolean {
   if (Math.abs(a.length - b.length) > limit) return false;
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  // Row i, column j: typos to turn the first i letters of a into the first
+  // j letters of b. Row 0 is building b from nothing: j insertions.
+  let prevPrev: number[] = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const cur = [i];
     for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1];
       cur[j] = Math.min(
-        prev[j]! + 1,
-        cur[j - 1]! + 1,
-        prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
+        prev[j]! + 1, // delete a letter of a
+        cur[j - 1]! + 1, // insert a letter of b
+        prev[j - 1]! + (same ? 0 : 1), // keep or replace
       );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        cur[j] = Math.min(cur[j]!, prevPrev[j - 2]! + 1); // swap a pair
+      }
     }
+    prevPrev = prev;
     prev = cur;
   }
   return prev[b.length]! <= limit;
