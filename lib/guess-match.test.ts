@@ -19,6 +19,9 @@ describe("isCorrectGuess", () => {
     // One typo in a longer answer.
     ["Flamingp", "Flamingo"],
     ["Fleetwod Mac", "Fleetwood Mac"],
+    // Two adjacent letters swapped counts as one typo.
+    ["flamnigo", "Flamingo"],
+    ["charlei's angels", "Charlie’s Angels"],
   ])("accepts %j for %j", (guess, target) => {
     expect(isCorrectGuess(guess, target)).toBe(true);
   });
@@ -34,6 +37,9 @@ describe("isCorrectGuess", () => {
     ["sun", "Son"],
     // Plurals don't over-trim.
     ["glass", "Glasses"],
+    // Two typos are too many, swaps included.
+    ["flmanigo", "Flamingo"],
+    ["flamnigp", "Flamingo"],
     ["", "Pizza"],
   ])("rejects %j for %j", (guess, target) => {
     expect(isCorrectGuess(guess, target)).toBe(false);
