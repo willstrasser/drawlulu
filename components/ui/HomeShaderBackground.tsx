@@ -13,6 +13,43 @@ const RISO = {
   cream: "#f7f5e6",
 };
 
+const between = (min: number, max: number) => min + Math.random() * (max - min);
+
+function shuffle<T>(items: T[]): T[] {
+  return items
+    .map((item) => ({ item, key: Math.random() }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ item }) => item);
+}
+
+/**
+ * A fresh print for every page load: where the color blobs sit, which way
+ * they swirl, which colors land where, and how the dot screens are rotated
+ * and mis-registered. Without this the animation clock starts at zero each
+ * time and every visit opens on the same pattern.
+ */
+function rollLook() {
+  const inkPositions = [0.25, 0.5, 1];
+  const inks = shuffle([RISO.yellow, RISO.teal, RISO.red]).map((color, i) => ({
+    color,
+    position: inkPositions[i] ?? 1,
+  }));
+  return {
+    seed: Math.floor(between(0, 101)),
+    count: Math.floor(between(5, 8)),
+    swirl: between(0.25, 0.55) * (Math.random() < 0.5 ? -1 : 1),
+    stops: [
+      ...inks,
+      { color: RISO.cream, position: 0 },
+      { color: RISO.cream, position: 0.7 },
+    ].sort((a, b) => a.position - b.position),
+    // Rotating all four plates together keeps the screens' relative angles,
+    // so the dots stay clean rather than turning into a muddy moiré.
+    screenTurn: between(0, 90),
+    misprintAngle: between(0, 360),
+  };
+}
+
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 function usePrefersReducedMotion(): boolean {
@@ -42,6 +79,8 @@ export default function HomeShaderBackground() {
   const reducedMotion = usePrefersReducedMotion();
   // Fade in once the first frame is ready instead of popping in.
   const [ready, setReady] = useState(false);
+  // Rolled once per mount; this component only renders on the client.
+  const [look] = useState(rollLook);
   const fade = `transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`;
   return (
     <>
@@ -62,7 +101,11 @@ export default function HomeShaderBackground() {
             style="cmyk"
             frequency={70}
             misprint={0.004}
-            misprintAngle={30}
+            misprintAngle={look.misprintAngle}
+            cyanAngle={15 + look.screenTurn}
+            magentaAngle={75 + look.screenTurn}
+            yellowAngle={look.screenTurn}
+            blackAngle={45 + look.screenTurn}
             paperColor={RISO.cream}
             cyanColor={RISO.teal}
             magentaColor={RISO.red}
@@ -70,15 +113,10 @@ export default function HomeShaderBackground() {
             blackColor={RISO.purple}
           >
             <MeshGradient
-              stops={[
-                { color: RISO.cream, position: 0 },
-                { color: RISO.yellow, position: 0.25 },
-                { color: RISO.teal, position: 0.5 },
-                { color: RISO.cream, position: 0.7 },
-                { color: RISO.red, position: 1 },
-              ]}
-              count={6}
-              swirl={0.4}
+              stops={look.stops}
+              seed={look.seed}
+              count={look.count}
+              swirl={look.swirl}
               drift={0.6}
               speed={reducedMotion ? 0 : 0.4}
             />
