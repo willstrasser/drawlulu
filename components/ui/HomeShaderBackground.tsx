@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import {
-  CursorTrail,
-  Halftone,
-  MeshGradient,
-  Saturation,
-  Shader,
-} from "shaders/react";
+import { Halftone, MeshGradient, PixelThrow, Shader } from "shaders/react";
 
 // The riso palette (app/globals.css), so the background reads as the same
 // two-color print as the rest of the app.
@@ -72,17 +66,16 @@ function usePrefersReducedMotion(): boolean {
 
 /**
  * Home page background: a slowly swirling riso-colored gradient, printed as
- * slightly mis-registered halftone dots. Where the cursor (or a finger)
- * passes, the dots swell with more of the same ink and slip out of register.
- * Sits above the global floating blobs and below the page content and
- * paper-noise overlay.
+ * slightly mis-registered halftone dots that the cursor (or a finger) pushes
+ * around like sand. Sits above the global floating blobs and below the page
+ * content and paper-noise overlay.
  *
  * Heavy (~830KB gzipped, mostly the WebGPU shader compiler): load it through
  * HomeBackground, which skips browsers without WebGPU and defers the
  * download until the page is idle.
  */
 export default function HomeShaderBackground() {
-  // With reduced motion on, the print holds still: no drift, no cursor ink.
+  // With reduced motion on, the print holds still: no drift, no pushing.
   const reducedMotion = usePrefersReducedMotion();
   // Fade in once the first frame is ready instead of popping in.
   const [ready, setReady] = useState(false);
@@ -98,43 +91,29 @@ export default function HomeShaderBackground() {
         // has no reason to leave the app.
         disableTelemetry
       >
-        <Halftone
-          style="cmyk"
-          frequency={70}
-          // Plates slip further out of register wherever the cursor has
-          // just been, like a riso print knocked out of alignment.
-          misprint={{
-            type: "map",
-            source: "cursor-ink",
-            channel: "alpha",
-            inputMin: 0,
-            inputMax: 1,
-            outputMin: 0.004,
-            outputMax: 0.012,
-          }}
-          misprintAngle={look.misprintAngle}
-          cyanAngle={15 + look.screenTurn}
-          magentaAngle={75 + look.screenTurn}
-          yellowAngle={look.screenTurn}
-          blackAngle={45 + look.screenTurn}
-          paperColor={RISO.cream}
-          cyanColor={RISO.teal}
-          magentaColor={RISO.red}
-          yellowColor={RISO.yellow}
-          blackColor={RISO.purple}
+        {/* Pushes the finished dots aside like sand along the cursor's
+            path; they settle back slowly, with no swirl or blur. */}
+        <PixelThrow
+          strength={reducedMotion ? 0 : 0.12}
+          keyInfluence={0}
+          radius={0.15}
+          friction={0.15}
+          momentum={0.1}
         >
-          {/* Saturation boosted under the cursor: more of the same ink, so
-              the dots there swell without changing color. */}
-          <Saturation
-            intensity={{
-              type: "map",
-              source: "cursor-ink",
-              channel: "alpha",
-              inputMin: 0,
-              inputMax: 1,
-              outputMin: 1,
-              outputMax: 3,
-            }}
+          <Halftone
+            style="cmyk"
+            frequency={70}
+            misprint={0.004}
+            misprintAngle={look.misprintAngle}
+            cyanAngle={15 + look.screenTurn}
+            magentaAngle={75 + look.screenTurn}
+            yellowAngle={look.screenTurn}
+            blackAngle={45 + look.screenTurn}
+            paperColor={RISO.cream}
+            cyanColor={RISO.teal}
+            magentaColor={RISO.red}
+            yellowColor={RISO.yellow}
+            blackColor={RISO.purple}
           >
             <MeshGradient
               stops={look.stops}
@@ -144,19 +123,8 @@ export default function HomeShaderBackground() {
               drift={0.6}
               speed={reducedMotion ? 0 : 0.4}
             />
-          </Saturation>
-        </Halftone>
-        {/* Never seen itself (opacity 0): it only tracks where the cursor
-            has been, to drive the saturation and misprint above. */}
-        <CursorTrail
-          id="cursor-ink"
-          visible={!reducedMotion}
-          opacity={0}
-          radius={0.9}
-          length={1.2}
-          shrink={0.4}
-          softness={0.6}
-        />
+          </Halftone>
+        </PixelThrow>
       </Shader>
       {/* A soft paper-colored glow behind the centered content keeps the
           logo and text readable; the print stays lively at the edges. */}
