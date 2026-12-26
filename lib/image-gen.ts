@@ -13,6 +13,11 @@ const IMAGE_MODELS = [
   { model: "recraft/recraft-v4.1-flash", size: "1024x1024" },
 ] as const;
 
+// Without this, models letter the scene with words from the prompt (signs,
+// labels, "Deutschland" on a jacket), which gives the answer away.
+const NO_TEXT =
+  " No text, letters, words, numbers, logos or captions anywhere in the image.";
+
 /**
  * Generates an image through Vercel AI Gateway and stores it in Vercel Blob.
  * The Gateway returns image data rather than a hosted URL, so the image is
@@ -45,7 +50,7 @@ async function requestImage(
       Authorization: `Bearer ${await aiGatewayCredential()}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ model, prompt, n: 1, size }),
+    body: JSON.stringify({ model, prompt: prompt + NO_TEXT, n: 1, size }),
   });
   if (!res.ok) {
     throw new Error(
