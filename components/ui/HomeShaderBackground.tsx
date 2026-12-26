@@ -67,8 +67,8 @@ function usePrefersReducedMotion(): boolean {
 /**
  * Home page background: a slowly swirling riso-colored gradient, printed as
  * slightly mis-registered halftone dots that the cursor (or a finger) pushes
- * around like sand. Sits above the global floating blobs and below the page
- * content and paper-noise overlay.
+ * around like sand, leaving them where they land. Sits above the global
+ * floating blobs and below the page content and paper-noise overlay.
  *
  * Heavy (~830KB gzipped, mostly the WebGPU shader compiler): load it through
  * HomeBackground, which skips browsers without WebGPU and defers the
@@ -92,13 +92,16 @@ export default function HomeShaderBackground() {
         disableTelemetry
       >
         {/* Pushes the finished dots aside like sand along the cursor's
-            path; they settle back slowly, with no swirl or blur. */}
+            path. They stay where they're pushed (no friction pulling them
+            home, almost no momentum) until the next refresh. */}
         <PixelThrow
-          strength={reducedMotion ? 0 : 0.12}
+          strength={reducedMotion ? 0 : 0.3}
           keyInfluence={0}
-          radius={0.15}
-          friction={0.15}
-          momentum={0.1}
+          radius={0.3}
+          friction={0}
+          momentum={0.05}
+          // Fill gaps at the screen edge with mirrored dots, not streaks.
+          edges="mirror"
         >
           <Halftone
             style="cmyk"
