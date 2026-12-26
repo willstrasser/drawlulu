@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { CursorTrail, Halftone, MeshGradient, Shader } from "shaders/react";
+import {
+  CursorTrail,
+  Halftone,
+  MeshGradient,
+  Saturation,
+  Shader,
+} from "shaders/react";
 
 // The riso palette (app/globals.css), so the background reads as the same
 // two-color print as the rest of the app.
@@ -34,11 +40,6 @@ function rollLook() {
     color,
     position: inkPositions[i] ?? 1,
   }));
-  const [trailA = RISO.purple, trailB = RISO.red] = shuffle([
-    RISO.purple,
-    RISO.red,
-    RISO.teal,
-  ]);
   return {
     seed: Math.floor(between(0, 101)),
     count: Math.floor(between(5, 8)),
@@ -52,8 +53,6 @@ function rollLook() {
     // so the dots stay clean rather than turning into a muddy moiré.
     screenTurn: between(0, 90),
     misprintAngle: between(0, 360),
-    trailA,
-    trailB,
   };
 }
 
@@ -73,10 +72,10 @@ function usePrefersReducedMotion(): boolean {
 
 /**
  * Home page background: a slowly swirling riso-colored gradient, printed as
- * slightly mis-registered halftone dots. The cursor (or a finger) paints
- * fresh ink as it moves: dots under it swell, change color and slip out of
- * register. Sits above the global floating blobs and below the page content
- * and paper-noise overlay.
+ * slightly mis-registered halftone dots. Where the cursor (or a finger)
+ * passes, the dots swell with more of the same ink and slip out of register.
+ * Sits above the global floating blobs and below the page content and
+ * paper-noise overlay.
  *
  * Heavy (~830KB gzipped, mostly the WebGPU shader compiler): load it through
  * HomeBackground, which skips browsers without WebGPU and defers the
@@ -124,27 +123,40 @@ export default function HomeShaderBackground() {
           yellowColor={RISO.yellow}
           blackColor={RISO.purple}
         >
-          <MeshGradient
-            stops={look.stops}
-            seed={look.seed}
-            count={look.count}
-            swirl={look.swirl}
-            drift={0.6}
-            speed={reducedMotion ? 0 : 0.4}
-          />
-          {/* The cursor paints ink into the picture *before* it's screened,
-              so the dots themselves swell and change color under it. */}
-          <CursorTrail
-            id="cursor-ink"
-            visible={!reducedMotion}
-            colorA={look.trailA}
-            colorB={look.trailB}
-            radius={0.9}
-            length={1.2}
-            shrink={0.4}
-            softness={0.6}
-          />
+          {/* Saturation boosted under the cursor: more of the same ink, so
+              the dots there swell without changing color. */}
+          <Saturation
+            intensity={{
+              type: "map",
+              source: "cursor-ink",
+              channel: "alpha",
+              inputMin: 0,
+              inputMax: 1,
+              outputMin: 1,
+              outputMax: 3,
+            }}
+          >
+            <MeshGradient
+              stops={look.stops}
+              seed={look.seed}
+              count={look.count}
+              swirl={look.swirl}
+              drift={0.6}
+              speed={reducedMotion ? 0 : 0.4}
+            />
+          </Saturation>
         </Halftone>
+        {/* Never seen itself (opacity 0): it only tracks where the cursor
+            has been, to drive the saturation and misprint above. */}
+        <CursorTrail
+          id="cursor-ink"
+          visible={!reducedMotion}
+          opacity={0}
+          radius={0.9}
+          length={1.2}
+          shrink={0.4}
+          softness={0.6}
+        />
       </Shader>
       {/* A soft paper-colored glow behind the centered content keeps the
           logo and text readable; the print stays lively at the edges. */}
