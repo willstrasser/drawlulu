@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { guesses, prompts } from "@/lib/db/schema";
 import { getGuesserScore } from "@/lib/scoring";
+import { isCorrectGuess } from "@/lib/guess-match";
 
 type RecordGuessResult =
   | { ok: true; isCorrect: boolean; pointsAwarded: number }
@@ -48,8 +49,7 @@ export async function recordGuess({
   if (existingCorrect.length > 0)
     return { ok: false, status: 400, error: "Already guessed correctly" };
 
-  const isCorrect =
-    guessText.trim().toLowerCase() === prompt.targetWord.trim().toLowerCase();
+  const isCorrect = isCorrectGuess(guessText, prompt.targetWord);
 
   if (!isCorrect) {
     const [inserted] = await db
