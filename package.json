@@ -31,9 +31,9 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
-    "@liveblocks/client": "^3.25.3",
-    "@liveblocks/node": "^3.25.3",
-    "@liveblocks/react": "^3.25.3",
+    "@liveblocks/client": "^3.25.4",
+    "@liveblocks/node": "^3.25.4",
+    "@liveblocks/react": "^3.25.4",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/analytics": "^1.6.1",
     "@vercel/blob": "^3.0.1",
